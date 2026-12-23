@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bakery-50: #fdf8f3;
+  --color-bakery-100: #faeee0;
+  --color-bakery-200: #f3d9bc;
+  --color-bakery-500: #c97a2b;
+  --color-bakery-600: #ad611e;
+  --color-bakery-700: #8c4a18;
+  --color-bakery-900: #4a260e;
+}
+
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
