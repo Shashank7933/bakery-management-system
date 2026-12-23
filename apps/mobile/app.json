@@ -2,6 +2,7 @@
   "expo": {
     "name": "Bakery Manager",
     "slug": "bakery-manager",
+    "owner": "shashank7933s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -13,6 +14,11 @@
       "package": "com.bakerymanager.app",
       "versionCode": 1
     },
-    "plugins": []
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "83b237d6-2c7f-4cdf-86e1-6671f1a569b4"
+      }
+    }
   }
 }
