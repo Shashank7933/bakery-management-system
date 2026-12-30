@@ -37,18 +37,16 @@ export const ROLE_META: Record<UserRole, RoleMeta> = {
     shortLabel: 'Owner',
     slug: 'owner',
     group: 'executive',
-    description: 'Full control of the bakery, master recipes, prices, admins, and team roles.',
+    description: 'Clean executive oversight: P&L, shift sales, margins, delivery metrics, expenses, salaries, complaints, and team roles.',
     allowedRoutes: [
       'dashboard',
-      'sales',
-      'pantry',
-      'products',
-      'recipes',
-      'production',
-      'costing',
-      'suppliers',
-      'purchases',
+      'my_sales',
+      'delivery_metrics',
+      'margins',
       'reports',
+      'expenses',
+      'salaries',
+      'complaints',
       'settings',
     ],
   },
@@ -61,13 +59,29 @@ export const ROLE_META: Record<UserRole, RoleMeta> = {
     allowedRoutes: [
       'dashboard',
       'sales',
+      'my_sales',
+      'display',
+      'deliveries',
+      'delivery_customers',
+      'delivery_metrics',
       'pantry',
       'products',
       'recipes',
+      'recipe_approvals',
       'production',
+      'bake_requests',
       'costing',
+      'margins',
+      'complaints',
       'suppliers',
       'purchases',
+      'purchase_requests',
+      'hygiene',
+      'allergens',
+      'compliance',
+      'expenses',
+      'salaries',
+      'my_salary',
       'reports',
       'settings',
     ],
@@ -77,18 +91,23 @@ export const ROLE_META: Record<UserRole, RoleMeta> = {
     shortLabel: 'GM',
     slug: 'general-manager',
     group: 'executive',
-    description: 'Oversees all department managers across pantry, kitchen, sales, quality, accounts, and delivery.',
+    description: 'Dashboard, pantry, products, margin reports, bake requests, recipe & purchase approvals, QA oversight, expenses, and complaints.',
     allowedRoutes: [
       'dashboard',
-      'sales',
       'pantry',
       'products',
-      'recipes',
-      'production',
-      'costing',
-      'suppliers',
-      'purchases',
-      'reports',
+      'margins',
+      'deliveries',
+      'delivery_customers',
+      'delivery_metrics',
+      'bake_requests',
+      'recipe_approvals',
+      'purchase_requests',
+      'hygiene',
+      'allergens',
+      'compliance',
+      'expenses',
+      'complaints',
     ],
   },
   counter_manager: {
@@ -96,56 +115,66 @@ export const ROLE_META: Record<UserRole, RoleMeta> = {
     shortLabel: 'Counter',
     slug: 'counter-manager',
     group: 'department',
-    description: 'Runs sales, billing, the display, and customer service.',
-    allowedRoutes: ['dashboard', 'sales', 'products', 'recipes', 'production', 'pantry', 'reports'],
+    description: 'Runs counter sales, billing, display stock, own daily sales, logging expenses, and raising complaints.',
+    allowedRoutes: ['dashboard', 'sales', 'my_sales', 'display', 'expenses', 'complaints'],
   },
   kitchen_manager: {
     label: 'Kitchen (Production) Manager',
     shortLabel: 'Kitchen',
     slug: 'kitchen-manager',
     group: 'department',
-    description: 'Plans baking and supervises bakers and pastry chefs.',
-    allowedRoutes: ['dashboard', 'production', 'recipes', 'products', 'pantry'],
+    description: 'Plans baking, handles GM-approved bake requests, proposes recipe edits (GM approval), logs expenses, and supervises bakers.',
+    allowedRoutes: [
+      'dashboard',
+      'bake_requests',
+      'production',
+      'recipes',
+      'recipe_approvals',
+      'products',
+      'pantry',
+      'expenses',
+      'complaints',
+    ],
   },
   pantry_manager: {
     label: 'Pantry (Stores) Manager',
     shortLabel: 'Pantry',
     slug: 'pantry-manager',
     group: 'department',
-    description: 'Looks after ingredient stock, orders supplies, and checks expiry dates.',
-    allowedRoutes: ['dashboard', 'pantry', 'suppliers', 'purchases', 'products', 'recipes'],
+    description: 'Looks after ingredient stock, purchase requests, expiry quarantine, stock counts, logging expenses, and complaints.',
+    allowedRoutes: ['dashboard', 'pantry', 'purchases', 'purchase_requests', 'expenses', 'complaints'],
   },
   quality_manager: {
     label: 'Quality & Hygiene Manager',
     shortLabel: 'Quality',
     slug: 'quality-manager',
     group: 'department',
-    description: 'Checks food safety, cleanliness, expiry control, waste, and allergen labels.',
-    allowedRoutes: ['dashboard', 'pantry', 'products', 'recipes', 'production', 'reports'],
+    description: 'Runs daily GMP/HACCP hygiene checks, temperature & CCP logs, batch QA inspections, allergen labels, FSSAI compliance, and expenses.',
+    allowedRoutes: ['dashboard', 'hygiene', 'allergens', 'compliance', 'pantry', 'products', 'expenses', 'complaints'],
   },
   accounts_manager: {
     label: 'Accounts Manager',
     shortLabel: 'Accounts',
     slug: 'accounts-manager',
     group: 'department',
-    description: 'Handles cash, expenses, salaries, margins, and sales records.',
-    allowedRoutes: ['dashboard', 'sales', 'costing', 'purchases', 'suppliers', 'reports'],
+    description: 'Handles shift sales review, margins, expenses, salaries, supplier payables, P&L exports, and complaints.',
+    allowedRoutes: ['dashboard', 'my_sales', 'margins', 'expenses', 'salaries', 'deliveries', 'delivery_customers', 'delivery_metrics', 'purchases', 'suppliers', 'reports', 'complaints'],
   },
   delivery_manager: {
     label: 'Delivery Manager',
     shortLabel: 'Delivery',
     slug: 'delivery-manager',
     group: 'department',
-    description: 'Organises bulk orders, packing, and deliveries.',
-    allowedRoutes: ['dashboard', 'sales', 'products', 'production', 'reports'],
+    description: 'Manages bulk & home delivery orders, B2B customers & standing orders, crates, packing sheets, metrics, COD handovers, ready stock, and delivery expenses.',
+    allowedRoutes: ['dashboard', 'deliveries', 'delivery_customers', 'delivery_metrics', 'display', 'expenses', 'complaints'],
   },
   staff: {
     label: 'Worker / Staff',
     shortLabel: 'Staff',
     slug: 'staff',
     group: 'floor',
-    description: 'Daily baking floor work: view stock/recipes, log incoming stock, waste, and baked batches.',
-    allowedRoutes: ['dashboard', 'pantry', 'products', 'recipes', 'production'],
+    description: 'Read-only floor view of GM-approved bake requests, recipes, pantry stock, production, personal salary status, and submitting complaints.',
+    allowedRoutes: ['dashboard', 'bake_requests', 'pantry', 'recipes', 'production', 'my_salary', 'complaints'],
   },
   manager: {
     label: 'Counter Manager (Legacy)',
@@ -171,6 +200,53 @@ export function canAccessRoute(role: UserRole | null, route: AppRouteKey): boole
 export const canManageTeam = (role: UserRole | null) =>
   role === 'owner' || role === 'admin';
 
+export const canManageComplaints = (role: UserRole | null) =>
+  role === 'general_manager';
+
+export const canViewAllComplaints = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'general_manager';
+
+export const canRequestBake = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'counter_manager';
+
+export const canApproveBake = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'general_manager';
+
+export const canFulfillBake = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'kitchen_manager';
+
+export const canSubmitRecipeChange = (role: UserRole | null) =>
+  role === 'kitchen_manager' || role === 'owner' || role === 'admin';
+
+export const canApproveRecipeChange = (role: UserRole | null) =>
+  role === 'general_manager' || role === 'owner' || role === 'admin';
+
+export const canRequestPurchase = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'pantry_manager';
+
+export const canApprovePurchase = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'general_manager';
+
+export const canQuarantineBatch = (role: UserRole | null) =>
+  role === 'owner' ||
+  role === 'admin' ||
+  role === 'general_manager' ||
+  role === 'pantry_manager' ||
+  role === 'quality_manager';
+
+export const canManageQuality = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'quality_manager';
+
+export const ALLERGEN_OPTIONS = [
+  'Wheat / Gluten',
+  'Milk / Dairy',
+  'Eggs',
+  'Tree Nuts',
+  'Peanuts',
+  'Soy',
+  'Sesame',
+] as const;
+
 export const canManageCatalog = (role: UserRole | null) =>
   role === 'owner' || role === 'admin';
 
@@ -181,32 +257,36 @@ export const canManagePantry = (role: UserRole | null) =>
   role === 'pantry_manager';
 
 export const canManageSuppliers = (role: UserRole | null) =>
-  role === 'owner' ||
-  role === 'admin' ||
-  role === 'general_manager' ||
-  role === 'pantry_manager' ||
-  role === 'accounts_manager';
+  role === 'owner' || role === 'admin';
+
+export const canManageAccounts = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'accounts_manager';
 
 export const canManageProduction = (role: UserRole | null) =>
   role === 'owner' ||
   role === 'admin' ||
-  role === 'general_manager' ||
-  role === 'kitchen_manager' ||
-  role === 'staff';
+  role === 'kitchen_manager';
 
 export const canManageSales = (role: UserRole | null) =>
   role === 'owner' ||
   role === 'admin' ||
-  role === 'general_manager' ||
   role === 'counter_manager';
+
+export const canManageDeliveries = (role: UserRole | null) =>
+  role === 'owner' || role === 'admin' || role === 'delivery_manager';
+
+export const canViewDeliveries = (role: UserRole | null) =>
+  role === 'owner' ||
+  role === 'admin' ||
+  role === 'general_manager' ||
+  role === 'delivery_manager' ||
+  role === 'accounts_manager';
 
 export const canViewSales = (role: UserRole | null) =>
   role === 'owner' ||
   role === 'admin' ||
-  role === 'general_manager' ||
   role === 'counter_manager' ||
-  role === 'accounts_manager' ||
-  role === 'delivery_manager';
+  role === 'accounts_manager';
 
 export const canLogStockEntry = (role: UserRole | null) =>
   role === 'owner' ||
@@ -214,8 +294,7 @@ export const canLogStockEntry = (role: UserRole | null) =>
   role === 'general_manager' ||
   role === 'pantry_manager' ||
   role === 'kitchen_manager' ||
-  role === 'quality_manager' ||
-  role === 'staff';
+  role === 'quality_manager';
 
 export const INGREDIENT_UNITS: readonly IngredientUnit[] = ['g', 'ml', 'pcs'] as const;
 

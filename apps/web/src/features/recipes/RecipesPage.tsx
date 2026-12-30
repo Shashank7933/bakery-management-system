@@ -4,10 +4,12 @@ import {
   AlertCircle,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Plus,
   RotateCcw,
   Save,
   Search,
+  Send,
   Trash2,
 } from 'lucide-react';
 import {
@@ -16,6 +18,7 @@ import {
   type IngredientUnit,
   type Product,
   type ProductCategory,
+  type RecipeChangeItemSnapshot,
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -61,11 +64,15 @@ function countMissing(product: ProductWithRecipes): number {
 }
 
 export function RecipesPage() {
-  const { canManageCatalog: isOwner } = useAuth();
+  const { role, canManageCatalog: isOwner } = useAuth();
+  const canProposeEdit = role === 'kitchen_manager';
+  const canEditFields = isOwner || canProposeEdit;
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState<ProductWithRecipes[]>([]);
   const [allIngredients, setAllIngredients] = useState<Ingredient[]>([]);
+  const [pendingProductIds, setPendingProductIds] = useState<Set<number>>(new Set());
+  const [changeReason, setChangeReason] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -86,7 +93,7 @@ export function RecipesPage() {
     setLoading(true);
     setError(null);
 
-    const [prodRes, ingRes] = await Promise.all([
+    const [prodRes, ingRes, pendingRes] = await Promise.all([
       supabase
         .from('products')
         .select(
@@ -98,6 +105,10 @@ export function RecipesPage() {
         .from('ingredients')
         .select('id, name, unit, low_stock_level, track_stock')
         .order('name'),
+      supabase
+        .from('recipe_change_requests')
+        .select('product_id')
+        .eq('status', 'pending_gm'),
     ]);
 
     const firstError = prodRes.error || ingRes.error;
@@ -107,6 +118,9 @@ export function RecipesPage() {
       const list = (prodRes.data ?? []) as unknown as ProductWithRecipes[];
       setProducts(list);
       setAllIngredients((ingRes.data ?? []) as Ingredient[]);
+      setPendingProductIds(
+        new Set(((pendingRes.data ?? []) as { product_id: number }[]).map((r) => r.product_id)),
+      );
 
       const paramId = Number(searchParams.get('product'));
       setSelectedId((prev) => {
@@ -246,7 +260,7 @@ export function RecipesPage() {
   }
 
   async function handleSave() {
-    if (!supabase || !selectedProduct || !isOwner) return;
+    if (!supabase || !selectedProduct || !canEditFields) return;
 
     const yieldTrim = yieldDraft.trim();
     const yieldVal = yieldTrim ? Number(yieldTrim) : null;
@@ -269,6 +283,40 @@ export function RecipesPage() {
     setSaving(true);
     setError(null);
     setNotice(null);
+
+    // Kitchen Manager proposes changes → saved for General Manager approval
+    if (!isOwner && canProposeEdit) {
+      const proposedItems: RecipeChangeItemSnapshot[] = draftRows.map((row) => ({
+        ingredient_id: row.ingredient_id,
+        name: row.name,
+        unit: row.unit,
+        quantity: row.quantity.trim() ? Number(row.quantity) : null,
+        note: row.note.trim() || null,
+      }));
+
+      const { error: reqError } = await supabase.from('recipe_change_requests').insert({
+        product_id: selectedProduct.id,
+        product_name: selectedProduct.name,
+        proposed_yield: yieldVal,
+        proposed_items: proposedItems,
+        reason: changeReason.trim() || null,
+      });
+
+      setSaving(false);
+      if (reqError) {
+        setError(reqError.message);
+        return;
+      }
+
+      setChangeReason('');
+      setDirty(false);
+      resetDraftFromProduct(selectedProduct);
+      setNotice(
+        `Submitted recipe changes for ${selectedProduct.name} to the General Manager for approval.`,
+      );
+      await loadData();
+      return;
+    }
 
     const { error: prodError } = await supabase
       .from('products')
@@ -349,11 +397,16 @@ export function RecipesPage() {
           </p>
         </div>
 
-        {!isOwner && (
+        {!canEditFields ? (
           <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600 border border-stone-200">
             View only — Owner / Admin edits recipes
           </span>
-        )}
+        ) : !isOwner && canProposeEdit ? (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200">
+            <ClipboardCheck className="w-3.5 h-3.5" />
+            Edits require General Manager approval
+          </span>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
@@ -514,7 +567,7 @@ export function RecipesPage() {
                   <label htmlFor="batch-yield" className="text-xs font-medium text-stone-600 whitespace-nowrap">
                     Yield / batch (pcs)
                   </label>
-                  {isOwner ? (
+                  {canEditFields ? (
                     <input
                       id="batch-yield"
                       type="number"
@@ -538,6 +591,15 @@ export function RecipesPage() {
               </div>
 
               <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                {pendingProductIds.has(selectedProduct.id) && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900 flex items-center gap-2">
+                    <ClipboardCheck className="w-4 h-4 shrink-0 text-amber-700" />
+                    <span>
+                      This recipe has a pending change proposal waiting for General Manager approval
+                      — check <strong>Recipe Approvals</strong> to review.
+                    </span>
+                  </div>
+                )}
                 {draftRows.length === 0 ? (
                   <p className="text-sm text-stone-500 bg-stone-50 rounded-lg p-4">
                     No ingredients linked to this recipe yet.
@@ -549,7 +611,7 @@ export function RecipesPage() {
                         <th className="pb-2.5 pr-3 font-medium">Ingredient</th>
                         <th className="pb-2.5 px-3 font-medium w-44">Qty per batch</th>
                         <th className="pb-2.5 px-3 font-medium">Note</th>
-                        {isOwner && <th className="pb-2.5 pl-2 w-10" />}
+                        {canEditFields && <th className="pb-2.5 pl-2 w-10" />}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-stone-100">
@@ -566,7 +628,7 @@ export function RecipesPage() {
                               )}
                             </td>
                             <td className="py-2.5 px-3">
-                              {isOwner ? (
+                              {canEditFields ? (
                                 <div className="flex items-center gap-1.5">
                                   <input
                                     type="number"
@@ -596,7 +658,7 @@ export function RecipesPage() {
                               )}
                             </td>
                             <td className="py-2.5 px-3">
-                              {isOwner ? (
+                              {canEditFields ? (
                                 <input
                                   type="text"
                                   value={row.note}
@@ -610,7 +672,7 @@ export function RecipesPage() {
                                 <span className="text-xs text-stone-500">{row.note || '—'}</span>
                               )}
                             </td>
-                            {isOwner && (
+                            {canEditFields && (
                               <td className="py-2.5 pl-2 text-right">
                                 <button
                                   type="button"
@@ -629,7 +691,7 @@ export function RecipesPage() {
                   </table>
                 )}
 
-                {isOwner && (
+                {canEditFields && (
                   <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 flex flex-wrap items-center gap-2">
                     <select
                       value={addIngredientId}
@@ -655,20 +717,33 @@ export function RecipesPage() {
                 )}
               </div>
 
-              {isOwner && (
+              {canEditFields && (
                 <div className="px-5 py-3 border-t border-stone-200 bg-stone-50 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                  <p className="text-xs text-stone-600">
-                    {dirty ? (
-                      <span className="font-medium text-amber-800">Unsaved changes</span>
-                    ) : (
-                      'All changes saved. Leave water quantified too so record_production() passes.'
-                    )}
-                  </p>
+                  {!isOwner && canProposeEdit ? (
+                    <input
+                      type="text"
+                      value={changeReason}
+                      onChange={(e) => setChangeReason(e.target.value)}
+                      placeholder="Reason for recipe change (optional, shown to General Manager)"
+                      className="flex-1 min-w-52 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-bakery-500"
+                    />
+                  ) : (
+                    <p className="text-xs text-stone-600">
+                      {dirty ? (
+                        <span className="font-medium text-amber-800">Unsaved changes</span>
+                      ) : (
+                        'All changes saved. Leave water quantified too so record_production() passes.'
+                      )}
+                    </p>
+                  )}
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       disabled={!dirty || saving}
-                      onClick={() => resetDraftFromProduct(selectedProduct)}
+                      onClick={() => {
+                        setChangeReason('');
+                        resetDraftFromProduct(selectedProduct);
+                      }}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 px-3 py-1.5 text-sm font-medium text-stone-700"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Reset
@@ -679,7 +754,17 @@ export function RecipesPage() {
                       onClick={handleSave}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-bakery-600 hover:bg-bakery-700 disabled:opacity-40 px-4 py-1.5 text-sm font-medium text-white"
                     >
-                      <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Recipe'}
+                      {!isOwner && canProposeEdit ? (
+                        <>
+                          <Send className="w-4 h-4" />
+                          {saving ? 'Submitting...' : 'Submit for GM Approval'}
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          {saving ? 'Saving...' : 'Save Recipe'}
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>

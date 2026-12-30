@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownToLine,
   CheckCircle2,
+  ClipboardCheck,
   Package,
   Plus,
   Search,
+  ShieldAlert,
   Trash2,
 } from 'lucide-react';
 import {
@@ -19,6 +21,7 @@ import {
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { AddIngredientModal, StockInModal, WasteModal } from './PantryModals';
+import { StockCountModal } from './StockCountModal';
 
 interface BatchMeta {
   id: number;
@@ -26,7 +29,7 @@ interface BatchMeta {
 }
 
 type StockFilter = 'all' | 'low' | 'expiring' | 'ok';
-type ActiveModal = null | 'stock_in' | 'waste' | 'add_ingredient';
+type ActiveModal = null | 'stock_in' | 'waste' | 'add_ingredient' | 'stock_count';
 
 function formatShortDate(dateStr: string | null): string {
   if (!dateStr) return '—';
@@ -35,7 +38,7 @@ function formatShortDate(dateStr: string | null): string {
 }
 
 export function PantryPage() {
-  const { canManagePantry, canLogStockEntry } = useAuth();
+  const { canManagePantry, canLogStockEntry, canQuarantineBatch } = useAuth();
   const [rows, setRows] = useState<PantryRow[]>([]);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [batches, setBatches] = useState<BatchStockRow[]>([]);
@@ -52,6 +55,7 @@ export function PantryPage() {
 
   const [thresholdDraft, setThresholdDraft] = useState('');
   const [savingThreshold, setSavingThreshold] = useState(false);
+  const [busyBatchId, setBusyBatchId] = useState<number | null>(null);
 
   const loadPantry = useCallback(async () => {
     if (!supabase) return;
@@ -61,7 +65,7 @@ export function PantryPage() {
     const [pantryRes, ingRes, batchRes, batchMetaRes, supRes] = await Promise.all([
       supabase.from('pantry').select('id, name, unit, in_stock, is_low, next_expiry').order('name'),
       supabase.from('ingredients').select('id, name, unit, low_stock_level, track_stock').order('name'),
-      supabase.from('batch_stock').select('batch_id, ingredient_id, expires_on, quantity'),
+      supabase.from('batch_stock').select('batch_id, ingredient_id, expires_on, quantity, is_quarantined, quarantine_reason'),
       supabase.from('batches').select('id, received_on'),
       supabase.from('suppliers').select('id, name, phone').order('name'),
     ]);
@@ -159,6 +163,29 @@ export function PantryPage() {
     await loadPantry();
   }
 
+  async function handleToggleQuarantine(batch: BatchStockRow) {
+    if (!supabase) return;
+    const next = !Boolean(batch.is_quarantined);
+    setBusyBatchId(batch.batch_id);
+    setError(null);
+    const { error: rpcErr } = await supabase.rpc('quarantine_batch', {
+      p_batch_id: batch.batch_id,
+      p_quarantine: next,
+      p_reason: next ? 'Quarantined from Pantry batch panel' : null,
+    });
+    setBusyBatchId(null);
+    if (rpcErr) {
+      setError(rpcErr.message);
+      return;
+    }
+    setNotice(
+      next
+        ? `Quarantined Batch #${batch.batch_id} — excluded from usable stock and production FEFO.`
+        : `Released Batch #${batch.batch_id} back into usable stock.`,
+    );
+    await loadPantry();
+  }
+
   async function handleSaveThreshold() {
     if (!supabase || !selectedIng) return;
     const val = Number(thresholdDraft);
@@ -212,6 +239,7 @@ export function PantryPage() {
   const firstUsableBatchId = useMemo(
     () =>
       selectedBatches.find((b) => {
+        if (b.is_quarantined) return false;
         const d = daysUntilExpiry(b.expires_on);
         return d === null || d >= 0;
       })?.batch_id,
@@ -413,11 +441,11 @@ export function PantryPage() {
               </div>
 
               {canLogStockEntry && (
-                <div className="flex gap-2.5">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setActiveModal('stock_in')}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-bakery-600 hover:bg-bakery-700 text-white text-sm font-medium py-2.5 transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-bakery-600 hover:bg-bakery-700 text-white text-sm font-medium py-2.5 px-3 transition-colors"
                   >
                     <ArrowDownToLine className="w-4 h-4" /> Stock In
                   </button>
@@ -425,10 +453,19 @@ export function PantryPage() {
                     type="button"
                     onClick={() => setActiveModal('waste')}
                     disabled={selectedBatches.length === 0}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white hover:bg-red-50 hover:text-red-700 disabled:opacity-40 text-stone-700 text-sm font-medium py-2.5 transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white hover:bg-red-50 hover:text-red-700 disabled:opacity-40 text-stone-700 text-sm font-medium py-2.5 px-3 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" /> Log Waste
                   </button>
+                  {canManagePantry && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal('stock_count')}
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-stone-800 text-sm font-medium py-2 transition-colors"
+                    >
+                      <ClipboardCheck className="w-4 h-4 text-bakery-600" /> Physical Stock Count / Reconcile
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -446,25 +483,32 @@ export function PantryPage() {
                     {selectedBatches.map((batch) => {
                       const meta = batchMetaMap.get(batch.batch_id);
                       const isNextUp = batch.batch_id === firstUsableBatchId;
+                      const isQuarantined = Boolean(batch.is_quarantined);
                       return (
                         <div
                           key={batch.batch_id}
                           className={`rounded-xl border p-4 space-y-3 ${
-                            isNextUp
-                              ? 'border-bakery-300 bg-bakery-50/50'
-                              : 'border-stone-200 bg-stone-50/40'
+                            isQuarantined
+                              ? 'border-red-300 bg-red-50/50'
+                              : isNextUp
+                                ? 'border-bakery-300 bg-bakery-50/50'
+                                : 'border-stone-200 bg-stone-50/40'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="text-base font-semibold text-stone-900">
                                 {formatQuantity(batch.quantity, selectedRow.unit)}
                               </span>
-                              {isNextUp && (
+                              {isQuarantined ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-800 whitespace-nowrap">
+                                  <ShieldAlert className="w-3 h-3" /> Quarantined
+                                </span>
+                              ) : isNextUp ? (
                                 <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-bakery-100 text-bakery-900 whitespace-nowrap">
                                   Used 1st
                                 </span>
-                              )}
+                              ) : null}
                             </div>
                             {expiryBadge(batch.expires_on)}
                           </div>
@@ -483,6 +527,32 @@ export function PantryPage() {
                               </p>
                             </div>
                           </div>
+
+                          {canQuarantineBatch && (
+                            <div className="pt-2 border-t border-stone-200/70 flex items-center justify-between gap-2">
+                              <span className="text-[11px] text-stone-500 truncate">
+                                {isQuarantined
+                                  ? batch.quarantine_reason ?? 'Locked from kitchen FEFO'
+                                  : `Batch #${batch.batch_id} · Available for production`}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={busyBatchId === batch.batch_id}
+                                onClick={() => handleToggleQuarantine(batch)}
+                                className={`shrink-0 rounded-lg text-[11px] font-medium px-2.5 py-1 border transition-colors ${
+                                  isQuarantined
+                                    ? 'border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800'
+                                    : 'border-red-200 bg-white hover:bg-red-50 text-red-700'
+                                }`}
+                              >
+                                {busyBatchId === batch.batch_id
+                                  ? '...'
+                                  : isQuarantined
+                                    ? 'Release'
+                                    : 'Quarantine'}
+                              </button>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -540,6 +610,14 @@ export function PantryPage() {
       )}
       {activeModal === 'add_ingredient' && (
         <AddIngredientModal
+          onClose={() => setActiveModal(null)}
+          onSaved={handleModalSaved}
+        />
+      )}
+      {activeModal === 'stock_count' && selectedIng && selectedRow && (
+        <StockCountModal
+          ingredient={selectedIng}
+          systemUsableQty={selectedRow.in_stock}
           onClose={() => setActiveModal(null)}
           onSaved={handleModalSaved}
         />

@@ -28,6 +28,16 @@ import {
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { AccountsManagerDashboard } from './AccountsManagerDashboard';
+import { AdminDashboard } from './AdminDashboard';
+import { CounterManagerDashboard } from './CounterManagerDashboard';
+import { DeliveryManagerDashboard } from './DeliveryManagerDashboard';
+import { GeneralManagerDashboard } from './GeneralManagerDashboard';
+import { KitchenManagerDashboard } from './KitchenManagerDashboard';
+import { OwnerDashboard } from './OwnerDashboard';
+import { PantryManagerDashboard } from './PantryManagerDashboard';
+import { QualityManagerDashboard } from './QualityManagerDashboard';
+import { StaffDashboard } from './StaffDashboard';
 
 interface DashboardProduct {
   id: number;
@@ -89,6 +99,41 @@ function isToday(iso: string): boolean {
 }
 
 export function DashboardPage() {
+  const { role } = useAuth();
+  if (role === 'owner') {
+    return <OwnerDashboard />;
+  }
+  if (role === 'admin') {
+    return <AdminDashboard />;
+  }
+  if (role === 'general_manager') {
+    return <GeneralManagerDashboard />;
+  }
+  if (role === 'counter_manager') {
+    return <CounterManagerDashboard />;
+  }
+  if (role === 'kitchen_manager') {
+    return <KitchenManagerDashboard />;
+  }
+  if (role === 'pantry_manager') {
+    return <PantryManagerDashboard />;
+  }
+  if (role === 'quality_manager') {
+    return <QualityManagerDashboard />;
+  }
+  if (role === 'accounts_manager') {
+    return <AccountsManagerDashboard />;
+  }
+  if (role === 'delivery_manager') {
+    return <DeliveryManagerDashboard />;
+  }
+  if (role === 'staff') {
+    return <StaffDashboard />;
+  }
+  return <StandardDashboardPage />;
+}
+
+function StandardDashboardPage() {
   const { profile, role, canManageTeam: isOwner, canManageSuppliers: isManagerOrOwner } = useAuth();
 
   const [pantry, setPantry] = useState<PantryRow[]>([]);

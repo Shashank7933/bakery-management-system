@@ -17,6 +17,7 @@ import {
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { ApprovedBakeRequestsBanner } from './ApprovedBakeRequestsBanner';
 
 interface ProductionRecipeItem {
   ingredient_id: number;
@@ -362,6 +363,17 @@ export function ProductionPage() {
           {error}
         </div>
       )}
+
+      <ApprovedBakeRequestsBanner
+        onSelectProduct={(prodId, pieces) => {
+          setSelectedProdId(String(prodId));
+          const prod = products.find((p) => p.id === prodId);
+          setTargetPieces(String(pieces));
+          if (prod?.yield_pieces && prod.yield_pieces > 0) {
+            setBatchesMade(String(Number((pieces / prod.yield_pieces).toFixed(2))));
+          }
+        }}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:flex-1 lg:min-h-0 lg:overflow-hidden">
         {/* Left pane: log production form + FEFO stock check */}

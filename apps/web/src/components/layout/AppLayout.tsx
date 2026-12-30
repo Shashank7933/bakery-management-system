@@ -1,17 +1,35 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BarChart3,
+  Bell,
   BookOpen,
+  Building2,
   Calculator,
+  ChevronDown,
+  ChevronRight,
+  ClipboardCheck,
+  ClipboardList,
   Croissant,
+  FileCheck2,
   Flame,
+  Gauge,
   LayoutDashboard,
   LogOut,
+  MessageSquareWarning,
   Package,
+  PackageCheck,
   Receipt,
   Settings,
+  ShieldCheck,
   ShoppingBag,
+  Store,
+  Tag,
+  TrendingUp,
   Truck,
+  UserCheck,
+  Users,
+  Wallet,
 } from 'lucide-react';
 import { canAccessRoute, ROLE_META, type AppRouteKey, type UserRole } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -21,20 +39,44 @@ interface NavItem {
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
+  group: 'top' | 'sales' | 'kitchen' | 'finance' | 'quality';
 }
 
 const navItems: NavItem[] = [
-  { key: 'dashboard', to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { key: 'sales', to: '/sales', label: 'Counter Sales', icon: Receipt },
-  { key: 'pantry', to: '/pantry', label: 'Pantry', icon: Package },
-  { key: 'products', to: '/products', label: 'Products', icon: Croissant },
-  { key: 'recipes', to: '/recipes', label: 'Recipes', icon: BookOpen },
-  { key: 'production', to: '/production', label: 'Production', icon: Flame },
-  { key: 'costing', to: '/costing', label: 'Costing', icon: Calculator },
-  { key: 'suppliers', to: '/suppliers', label: 'Suppliers', icon: Truck },
-  { key: 'purchases', to: '/purchases', label: 'Purchases', icon: ShoppingBag },
-  { key: 'reports', to: '/reports', label: 'Reports', icon: BarChart3 },
-  { key: 'settings', to: '/settings', label: 'Settings', icon: Settings },
+  { key: 'dashboard', to: '/', label: 'Dashboard', icon: LayoutDashboard, group: 'top' },
+  { key: 'sales', to: '/sales', label: 'Counter Sales', icon: Receipt, group: 'sales' },
+  { key: 'my_sales', to: '/my-sales', label: 'My Sales', icon: UserCheck, group: 'sales' },
+  { key: 'display', to: '/display-stock', label: 'Display Stock', icon: Store, group: 'sales' },
+  { key: 'deliveries', to: '/deliveries', label: 'Orders & Dispatch', icon: PackageCheck, group: 'sales' },
+  { key: 'delivery_customers', to: '/delivery-customers', label: 'B2B Customers', icon: Building2, group: 'sales' },
+  { key: 'delivery_metrics', to: '/delivery-metrics', label: 'Delivery Metrics', icon: Gauge, group: 'sales' },
+  { key: 'pantry', to: '/pantry', label: 'Pantry', icon: Package, group: 'kitchen' },
+  { key: 'products', to: '/products', label: 'Products', icon: Croissant, group: 'kitchen' },
+  { key: 'recipes', to: '/recipes', label: 'Recipes', icon: BookOpen, group: 'kitchen' },
+  { key: 'recipe_approvals', to: '/recipe-approvals', label: 'Recipe Approvals', icon: ClipboardCheck, group: 'kitchen' },
+  { key: 'production', to: '/production', label: 'Production', icon: Flame, group: 'kitchen' },
+  { key: 'bake_requests', to: '/bake-requests', label: 'Bake Requests', icon: Bell, group: 'kitchen' },
+  { key: 'costing', to: '/costing', label: 'Costing', icon: Calculator, group: 'finance' },
+  { key: 'margins', to: '/margins', label: 'Margin Reports', icon: TrendingUp, group: 'finance' },
+  { key: 'expenses', to: '/expenses', label: 'Expenses', icon: Wallet, group: 'finance' },
+  { key: 'salaries', to: '/salaries', label: 'Salaries', icon: Users, group: 'finance' },
+  { key: 'my_salary', to: '/my-salary', label: 'My Salary', icon: Wallet, group: 'finance' },
+  { key: 'suppliers', to: '/suppliers', label: 'Suppliers', icon: Truck, group: 'finance' },
+  { key: 'purchases', to: '/purchases', label: 'Purchases', icon: ShoppingBag, group: 'finance' },
+  { key: 'purchase_requests', to: '/purchase-requests', label: 'Purchase Requests', icon: ClipboardList, group: 'finance' },
+  { key: 'reports', to: '/reports', label: 'Reports', icon: BarChart3, group: 'finance' },
+  { key: 'hygiene', to: '/hygiene', label: 'Hygiene & HACCP', icon: ShieldCheck, group: 'quality' },
+  { key: 'allergens', to: '/allergens', label: 'Allergens & Labels', icon: Tag, group: 'quality' },
+  { key: 'compliance', to: '/compliance', label: 'FSSAI Compliance', icon: FileCheck2, group: 'quality' },
+  { key: 'complaints', to: '/complaints', label: 'Complaints', icon: MessageSquareWarning, group: 'quality' },
+  { key: 'settings', to: '/settings', label: 'Settings', icon: Settings, group: 'quality' },
+];
+
+const NAV_GROUPS: { id: 'sales' | 'kitchen' | 'finance' | 'quality'; label: string }[] = [
+  { id: 'sales', label: 'Sales & Delivery' },
+  { id: 'kitchen', label: 'Kitchen & Pantry' },
+  { id: 'finance', label: 'Finance & Supply' },
+  { id: 'quality', label: 'Quality & Admin' },
 ];
 
 const roleBadgeStyles: Record<UserRole, string> = {
@@ -53,11 +95,45 @@ const roleBadgeStyles: Record<UserRole, string> = {
 
 export function AppLayout() {
   const { profile, user, role, signOut } = useAuth();
+  const location = useLocation();
   const visibleItems = navItems.filter((item) => canAccessRoute(role, item.key));
+  const useGroupedNav = visibleItems.length > 14;
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    sales: true,
+    kitchen: false,
+    finance: false,
+    quality: false,
+  });
+
+  function renderNavLink({ key, to, label, icon: Icon }: NavItem) {
+    const displayLabel =
+      key === 'my_sales' && (role === 'owner' || role === 'admin' || role === 'accounts_manager')
+        ? 'Sales Monitor'
+        : key === 'expenses' && !(role === 'owner' || role === 'admin' || role === 'accounts_manager')
+          ? 'Log Expense'
+          : label;
+    return (
+      <NavLink
+        key={to}
+        to={to}
+        end={to === '/'}
+        className={({ isActive }) =>
+          `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            isActive
+              ? 'bg-bakery-100 text-bakery-900'
+              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+          }`
+        }
+      >
+        <Icon className="w-4 h-4 shrink-0" />
+        <span className="truncate">{displayLabel}</span>
+      </NavLink>
+    );
+  }
 
   return (
-    <div className="h-screen overflow-hidden flex bg-stone-50 text-stone-900">
-      <aside className="w-60 h-full shrink-0 border-r border-stone-200 bg-white flex flex-col">
+    <div className="h-screen overflow-hidden flex bg-stone-50 text-stone-900 print:h-auto print:overflow-visible print:block print:bg-white">
+      <aside className="w-60 h-full shrink-0 border-r border-stone-200 bg-white flex flex-col print:hidden">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-stone-200">
           <div className="w-8 h-8 rounded-lg bg-bakery-600 text-white flex items-center justify-center">
             <Croissant className="w-5 h-5" />
@@ -69,23 +145,38 @@ export function AppLayout() {
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {visibleItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) =>
-                `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-bakery-100 text-bakery-900'
-                    : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
-                }`
-              }
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              {label}
-            </NavLink>
-          ))}
+          {!useGroupedNav ? (
+            visibleItems.map(renderNavLink)
+          ) : (
+            <>
+              {visibleItems.filter((item) => item.group === 'top').map(renderNavLink)}
+              <div className="pt-2 space-y-1">
+                {NAV_GROUPS.map((grp) => {
+                  const groupItems = visibleItems.filter((item) => item.group === grp.id);
+                  if (groupItems.length === 0) return null;
+                  const hasActive = groupItems.some((item) => location.pathname === item.to);
+                  const isOpen = hasActive || Boolean(openGroups[grp.id]);
+                  return (
+                    <div key={grp.id} className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setOpenGroups((prev) => ({ ...prev, [grp.id]: !isOpen }))}
+                        className="w-full flex items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-stone-400 hover:text-stone-700 transition-colors"
+                      >
+                        <span>{grp.label}</span>
+                        {isOpen ? (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      {isOpen && <div className="space-y-0.5 mt-0.5">{groupItems.map(renderNavLink)}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </nav>
 
         <div className="p-3 border-t border-stone-200 space-y-3">

@@ -5,14 +5,30 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { AccessPendingPage } from '@/features/auth/AccessPendingPage';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { LoginPage } from '@/features/auth/LoginPage';
+import { ExpensesPage } from '@/features/accounts/ExpensesPage';
+import { MySalaryPage } from '@/features/accounts/MySalaryPage';
+import { SalariesPage } from '@/features/accounts/SalariesPage';
+import { ComplaintsPage } from '@/features/complaints/ComplaintsPage';
 import { CostingPage } from '@/features/costing/CostingPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { DeliveriesPage } from '@/features/delivery/DeliveriesPage';
+import { DeliveryCustomersPage } from '@/features/delivery/DeliveryCustomersPage';
+import { DeliveryMetricsPage } from '@/features/delivery/DeliveryMetricsPage';
+import { DisplayStockPage } from '@/features/display/DisplayStockPage';
+import { MarginReportsPage } from '@/features/margins/MarginReportsPage';
 import { PantryPage } from '@/features/pantry/PantryPage';
+import { BakeRequestsPage } from '@/features/production/BakeRequestsPage';
 import { ProductionPage } from '@/features/production/ProductionPage';
 import { ProductsPage } from '@/features/products/ProductsPage';
+import { PurchaseRequestsPage } from '@/features/purchases/PurchaseRequestsPage';
 import { PurchasesPage } from '@/features/purchases/PurchasesPage';
+import { AllergensPage } from '@/features/quality/AllergensPage';
+import { CompliancePage } from '@/features/quality/CompliancePage';
+import { HygieneChecksPage } from '@/features/quality/HygieneChecksPage';
+import { RecipeApprovalsPage } from '@/features/recipes/RecipeApprovalsPage';
 import { RecipesPage } from '@/features/recipes/RecipesPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
+import { MySalesPage } from '@/features/sales/MySalesPage';
 import { SalesPage } from '@/features/sales/SalesPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { SuppliersPage } from '@/features/suppliers/SuppliersPage';
@@ -65,6 +81,46 @@ function AuthenticatedApp() {
           }
         />
         <Route
+          path="/my-sales"
+          element={
+            <RoleRoute routeKey="my_sales">
+              <MySalesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/display-stock"
+          element={
+            <RoleRoute routeKey="display">
+              <DisplayStockPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/deliveries"
+          element={
+            <RoleRoute routeKey="deliveries">
+              <DeliveriesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/delivery-customers"
+          element={
+            <RoleRoute routeKey="delivery_customers">
+              <DeliveryCustomersPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/delivery-metrics"
+          element={
+            <RoleRoute routeKey="delivery_metrics">
+              <DeliveryMetricsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
           path="/pantry"
           element={
             <RoleRoute routeKey="pantry">
@@ -89,6 +145,14 @@ function AuthenticatedApp() {
           }
         />
         <Route
+          path="/recipe-approvals"
+          element={
+            <RoleRoute routeKey="recipe_approvals">
+              <RecipeApprovalsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
           path="/production"
           element={
             <RoleRoute routeKey="production">
@@ -97,10 +161,58 @@ function AuthenticatedApp() {
           }
         />
         <Route
+          path="/bake-requests"
+          element={
+            <RoleRoute routeKey="bake_requests">
+              <BakeRequestsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
           path="/costing"
           element={
             <RoleRoute routeKey="costing">
               <CostingPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/margins"
+          element={
+            <RoleRoute routeKey="margins">
+              <MarginReportsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/expenses"
+          element={
+            <RoleRoute routeKey="expenses">
+              <ExpensesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/salaries"
+          element={
+            <RoleRoute routeKey="salaries">
+              <SalariesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/my-salary"
+          element={
+            <RoleRoute routeKey="my_salary">
+              <MySalaryPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/complaints"
+          element={
+            <RoleRoute routeKey="complaints">
+              <ComplaintsPage />
             </RoleRoute>
           }
         />
@@ -117,6 +229,38 @@ function AuthenticatedApp() {
           element={
             <RoleRoute routeKey="purchases">
               <PurchasesPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/purchase-requests"
+          element={
+            <RoleRoute routeKey="purchase_requests">
+              <PurchaseRequestsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/hygiene"
+          element={
+            <RoleRoute routeKey="hygiene">
+              <HygieneChecksPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/allergens"
+          element={
+            <RoleRoute routeKey="allergens">
+              <AllergensPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/compliance"
+          element={
+            <RoleRoute routeKey="compliance">
+              <CompliancePage />
             </RoleRoute>
           }
         />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {
   AlertCircle,
   CheckCircle2,
+  IndianRupee,
   Pencil,
   Phone,
   Plus,
@@ -10,7 +11,7 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import { formatQuantity, type IngredientUnit, type Supplier } from '@bakery/shared';
+import { formatQuantity, type IngredientUnit, type Supplier, type SupplierPayment } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
 
@@ -35,10 +36,11 @@ function formatINR(value: number): string {
 }
 
 export function SuppliersPage() {
-  const { canManageSuppliers: isManagerOrOwner } = useAuth();
+  const { canManageSuppliers: isManagerOrOwner, canManageAccounts } = useAuth();
 
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [batches, setBatches] = useState<SupplierBatch[]>([]);
+  const [payments, setPayments] = useState<SupplierPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -47,6 +49,12 @@ export function SuppliersPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [payModalOpen, setPayModalOpen] = useState(false);
+  const [payAmount, setPayAmount] = useState('');
+  const [payMethod, setPayMethod] = useState<'cash' | 'upi' | 'bank' | 'cheque'>('bank');
+  const [payRef, setPayRef] = useState('');
+  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [savingPay, setSavingPay] = useState(false);
   const [editing, setEditing] = useState<Supplier | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -58,13 +66,16 @@ export function SuppliersPage() {
     setLoading(true);
     setError(null);
 
-    const [supRes, batchRes] = await Promise.all([
+    const [supRes, batchRes, payRes] = await Promise.all([
       supabase.from('suppliers').select('id, name, phone').order('name'),
       supabase
         .from('batches')
         .select('id, supplier_id, received_on, expires_on, cost_per_unit, ingredients(name, unit), stock_movements(quantity, reason)')
         .order('received_on', { ascending: false })
         .order('id', { ascending: false }),
+      canManageAccounts
+        ? supabase.from('supplier_payments').select('*').order('payment_date', { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
     const firstError = supRes.error || batchRes.error;
@@ -74,13 +85,14 @@ export function SuppliersPage() {
       const list = (supRes.data ?? []) as Supplier[];
       setSuppliers(list);
       setBatches((batchRes.data ?? []) as unknown as SupplierBatch[]);
+      setPayments((payRes.data ?? []) as SupplierPayment[]);
       setSelectedId((prev) => {
         if (prev && list.some((s) => s.id === prev)) return prev;
         return list[0]?.id ?? null;
       });
     }
     setLoading(false);
-  }, []);
+  }, [canManageAccounts]);
 
   useEffect(() => {
     loadData();
@@ -145,6 +157,43 @@ export function SuppliersPage() {
   const selectedSummary = selectedSupplier
     ? batchSummaryBySupplier.get(selectedSupplier.id)
     : undefined;
+
+  const paidBySupplier = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const p of payments) {
+      m.set(p.supplier_id, (m.get(p.supplier_id) ?? 0) + Number(p.amount));
+    }
+    return m;
+  }, [payments]);
+
+  async function handleRecordPayment(e: FormEvent) {
+    e.preventDefault();
+    if (!supabase || !selectedSupplier) return;
+    const amt = Number(payAmount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setError('Payment amount must be greater than 0.');
+      return;
+    }
+    setSavingPay(true);
+    setError(null);
+    const { error: pErr } = await supabase.from('supplier_payments').insert({
+      supplier_id: selectedSupplier.id,
+      payment_date: payDate,
+      amount: amt,
+      payment_method: payMethod,
+      reference_no: payRef.trim() || null,
+    });
+    setSavingPay(false);
+    if (pErr) {
+      setError(pErr.message);
+      return;
+    }
+    setPayAmount('');
+    setPayRef('');
+    setPayModalOpen(false);
+    setNotice(`Recorded payment of ${formatINR(amt)} to ${selectedSupplier.name}.`);
+    await loadData();
+  }
 
   function openAdd() {
     setEditing(null);
@@ -346,25 +395,55 @@ export function SuppliersPage() {
                   </p>
                 </div>
 
-                {isManagerOrOwner && (
-                  <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {canManageAccounts && (
                     <button
                       type="button"
-                      onClick={() => openEdit(selectedSupplier)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-700"
+                      onClick={() => setPayModalOpen(true)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white"
                     >
-                      <Pencil className="w-3.5 h-3.5" /> Edit
+                      <IndianRupee className="w-3.5 h-3.5" /> Record Payment
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(selectedSupplier)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white hover:bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Delete
-                    </button>
-                  </div>
-                )}
+                  )}
+                  {isManagerOrOwner && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(selectedSupplier)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-700"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(selectedSupplier)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white hover:bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
+
+              {canManageAccounts && (
+                <div className="px-5 py-3 border-b border-stone-100 bg-stone-50/70 grid grid-cols-3 gap-3 text-xs shrink-0">
+                  <div>
+                    <p className="text-stone-500">Purchased</p>
+                    <p className="font-semibold text-stone-900 mt-0.5">{formatINR(selectedSummary?.totalSpend ?? 0)}</p>
+                  </div>
+                  <div>
+                    <p className="text-stone-500">Paid</p>
+                    <p className="font-semibold text-emerald-700 mt-0.5">{formatINR(paidBySupplier.get(selectedSupplier.id) ?? 0)}</p>
+                  </div>
+                  <div>
+                    <p className="text-stone-500">Balance Payable</p>
+                    <p className="font-semibold text-amber-700 mt-0.5">
+                      {formatINR(Math.max(0, (selectedSummary?.totalSpend ?? 0) - (paidBySupplier.get(selectedSupplier.id) ?? 0)))}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <div className="flex-1 overflow-y-auto p-5">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-3">
@@ -421,6 +500,48 @@ export function SuppliersPage() {
           )}
         </div>
       </div>
+
+      {payModalOpen && selectedSupplier && (
+        <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
+              <h2 className="font-semibold text-stone-900">Record Payment — {selectedSupplier.name}</h2>
+              <button type="button" onClick={() => setPayModalOpen(false)} className="text-stone-400 hover:text-stone-700"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleRecordPayment} className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Payment Date</label>
+                  <input type="date" required value={payDate} onChange={(e) => setPayDate(e.target.value)} className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Method</label>
+                  <select value={payMethod} onChange={(e) => setPayMethod(e.target.value as 'cash' | 'upi' | 'bank' | 'cheque')} className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm">
+                    <option value="bank">Bank Transfer</option>
+                    <option value="upi">UPI</option>
+                    <option value="cash">Cash</option>
+                    <option value="cheque">Cheque</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Amount Paid (₹)</label>
+                <input type="number" required min="0.01" step="any" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="0.00" className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Reference / UTR # (optional)</label>
+                <input type="text" value={payRef} onChange={(e) => setPayRef(e.target.value)} placeholder="e.g. UTR12345678" className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setPayModalOpen(false)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700">Cancel</button>
+                <button type="submit" disabled={savingPay} className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-sm font-medium disabled:opacity-50">
+                  {savingPay ? 'Saving...' : 'Save Payment'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
