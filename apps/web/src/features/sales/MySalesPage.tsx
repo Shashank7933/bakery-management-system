@@ -433,7 +433,7 @@ export function MySalesPage() {
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2">
                             <span className="font-semibold text-stone-900">{c.name}</span>
-                            <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">{c.role}</span>
+                            <span className="text-xs uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">{c.role}</span>
                           </div>
                           <div className="mt-1 w-32 h-1.5 rounded-full bg-stone-100 overflow-hidden">
                             <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${share}%` }} />
@@ -449,8 +449,8 @@ export function MySalesPage() {
                           {c.voided > 0 && <span className="text-red-600 ml-1">({c.voided} void)</span>}
                         </td>
                         <td className="px-4 py-2.5 text-right">
-                          <span className="font-bold text-stone-900">{formatINR(c.revenue)}</span>
-                          <span className="text-[10px] text-stone-400 ml-1">{share}%</span>
+                          <span className="font-semibold text-stone-900">{formatINR(c.revenue)}</span>
+                          <span className="text-xs text-stone-400 ml-1">{share}%</span>
                         </td>
                       </tr>
                     );
@@ -497,7 +497,7 @@ export function MySalesPage() {
                 <Receipt className="w-4 h-4 text-bakery-600" />
                 Bills ({filteredSales.length})
               </span>
-              <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
+              <div className="flex flex-wrap gap-1.5 text-xs font-medium">
                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                   Cash {formatINR(summary.byPayment.cash)}
                 </span>
@@ -544,11 +544,11 @@ export function MySalesPage() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {isVoid ? (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase bg-red-100 text-red-700">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-red-100 text-red-700">
                             Voided
                           </span>
                         ) : (
-                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase ${PAYMENT_BADGE[s.payment_method]}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${PAYMENT_BADGE[s.payment_method]}`}>
                             {s.payment_method}
                           </span>
                         )}

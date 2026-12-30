@@ -363,7 +363,7 @@ export function HygieneChecksPage() {
           <div className="lg:col-span-7 bg-white border border-stone-200 rounded-2xl flex flex-col lg:min-h-0 overflow-hidden">
             <div className="px-4 py-3 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <h2 className="font-semibold text-sm text-stone-900">FSSAI / GMP Checkpoints ({todayStr})</h2>
-              <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-[11px] font-medium">
+              <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-xs font-medium">
                 {(['morning', 'midday', 'closing'] as const).map((s) => (
                   <button
                     key={s}
@@ -386,13 +386,13 @@ export function HygieneChecksPage() {
                   <div key={key} className="p-4 space-y-2">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-medium text-teal-700 uppercase tracking-wide">{tpl.zone}</p>
+                        <p className="text-xs font-medium text-teal-700">{tpl.zone}</p>
                         <p className="text-sm font-semibold text-stone-900">{tpl.checkpoint}</p>
                         <p className="text-xs text-stone-500 mt-0.5">{tpl.standard}</p>
                       </div>
                       {latest && (
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase ${
+                          className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
                             latest.status === 'pass'
                               ? 'bg-emerald-100 text-emerald-800'
                               : latest.status === 'fail'
@@ -450,18 +450,18 @@ export function HygieneChecksPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-stone-900 truncate">{c.checkpoint}</span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
                           c.status === 'pass' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                         }`}
                       >
                         {c.status}
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-500 capitalize">
+                    <p className="text-xs text-stone-500 capitalize">
                       {c.shift} · {c.check_date} · {c.checked_by_name ?? 'QA'}
                     </p>
                     {c.corrective_action && (
-                      <p className="text-[11px] text-stone-700 bg-stone-50 rounded px-2 py-1">{c.corrective_action}</p>
+                      <p className="text-xs text-stone-700 bg-stone-50 rounded px-2 py-1">{c.corrective_action}</p>
                     )}
                     {c.status === 'fail' && canManageQuality && (
                       <button
@@ -473,7 +473,7 @@ export function HygieneChecksPage() {
                             'hygiene',
                           )
                         }
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-red-700 hover:underline pt-0.5"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:underline pt-0.5"
                       >
                         <MessageSquareWarning className="w-3 h-3" /> Escalate Urgent → GM
                       </button>
@@ -569,16 +569,16 @@ export function HygieneChecksPage() {
                   <div key={t.id} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
                       <p className="font-semibold text-stone-900">{t.zone_name}</p>
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-xs text-stone-500">
                         {new Date(t.logged_at).toLocaleString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · {t.logged_by_name ?? 'QA'}
                         {t.corrective_action ? ` · ${t.corrective_action}` : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-stone-900">
+                      <span className="font-semibold text-stone-900">
                         {t.reading_value} {t.unit}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${t.is_pass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${t.is_pass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
                         {t.is_pass ? 'PASS' : 'FAIL'}
                       </span>
                       {!t.is_pass && canManageQuality && (
@@ -591,7 +591,7 @@ export function HygieneChecksPage() {
                               'quality',
                             )
                           }
-                          className="text-[11px] font-medium text-red-700 hover:underline"
+                          className="text-xs font-medium text-red-700 hover:underline"
                         >
                           Escalate
                         </button>
@@ -717,10 +717,10 @@ export function HygieneChecksPage() {
                       <p className="font-semibold text-stone-900">
                         Batch #{i.batch_id} — {i.batches?.ingredients?.name ?? 'Ingredient'}
                       </p>
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-xs text-stone-500">
                         {new Date(i.inspected_at).toLocaleString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · {i.inspected_by_name ?? 'QA'}
                       </p>
-                      <div className="flex flex-wrap gap-1 text-[10px]">
+                      <div className="flex flex-wrap gap-1 text-xs">
                         {[
                           ['Pest-free', i.pest_free],
                           ['Pack OK', i.pack_intact],
@@ -734,11 +734,11 @@ export function HygieneChecksPage() {
                         ))}
                       </div>
                       {(i.corrective_action || i.checks_note) && (
-                        <p className="text-[11px] text-stone-700">{i.corrective_action ?? i.checks_note}</p>
+                        <p className="text-xs text-stone-700">{i.corrective_action ?? i.checks_note}</p>
                       )}
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase shrink-0 ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase shrink-0 ${
                         i.status === 'pass'
                           ? 'bg-emerald-100 text-emerald-800'
                           : i.status === 'hold'

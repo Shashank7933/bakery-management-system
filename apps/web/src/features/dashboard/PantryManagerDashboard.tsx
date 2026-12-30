@@ -254,7 +254,7 @@ export function PantryManagerDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0 print:hidden">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold text-stone-900 truncate">
-            Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}
+            Pantry &amp; stores
           </h1>
           <p className="text-xs text-stone-500 mt-0.5">
             Pantry &amp; Stores cockpit — FEFO expiry control, GM purchase approvals &amp; stock counts.
@@ -334,7 +334,7 @@ export function PantryManagerDashboard() {
           <p className={`text-2xl font-semibold mt-1 ${stats.lowItems.length > 0 ? 'text-red-700' : 'text-stone-900'}`}>
             {stats.lowItems.length}
           </p>
-          <p className="text-[11px] text-stone-500 mt-0.5">
+          <p className="text-xs text-stone-500 mt-0.5">
             {stats.pendingPrCount} pending GM · {stats.approvedPrCount} to receive
           </p>
         </Link>
@@ -353,7 +353,7 @@ export function PantryManagerDashboard() {
               ({stats.quarantinedBatches.length} locked)
             </span>
           </p>
-          <p className="text-[11px] text-stone-500 mt-0.5">{stats.activeCount} usable active batches</p>
+          <p className="text-xs text-stone-500 mt-0.5">{stats.activeCount} usable active batches</p>
         </Link>
 
         <Link
@@ -367,7 +367,7 @@ export function PantryManagerDashboard() {
           <p className={`text-2xl font-semibold mt-1 ${stats.expiringSoon.length > 0 ? 'text-amber-700' : 'text-stone-900'}`}>
             {stats.expiringSoon.length}
           </p>
-          <p className="text-[11px] text-stone-500 mt-0.5">Prioritize FEFO usage or waste</p>
+          <p className="text-xs text-stone-500 mt-0.5">Prioritize FEFO usage or waste</p>
         </Link>
 
         <div className="bg-white border border-stone-200 rounded-2xl p-3.5">
@@ -376,7 +376,7 @@ export function PantryManagerDashboard() {
             <Trash2 className="w-4 h-4 text-red-500" />
           </div>
           <p className="text-2xl font-semibold text-stone-900 mt-1">{formatINR(wasteValue7d)}</p>
-          <p className="text-[11px] text-stone-500 mt-0.5">{deliveries7d} deliveries received (7d)</p>
+          <p className="text-xs text-stone-500 mt-0.5">{deliveries7d} deliveries received (7d)</p>
         </div>
       </div>
 
@@ -388,21 +388,21 @@ export function PantryManagerDashboard() {
               <Flame className="w-3.5 h-3.5 text-amber-700" />
               Ingredients Short for Approved Bake Queue ({stats.bakeShortages.length})
             </h2>
-            <span className="text-[11px] text-amber-800">Usable stock only (excludes expired &amp; quarantined)</span>
+            <span className="text-xs text-amber-800">Usable stock only (excludes expired &amp; quarantined)</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {stats.bakeShortages.map((s) => (
               <div key={s.ingredient_id} className="bg-white border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-stone-900 truncate">{s.ingredient_name}</p>
-                  <p className="text-[11px] text-red-700">
+                  <p className="text-xs text-red-700">
                     Short {formatQuantity(Number(s.shortage_qty), s.unit)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPrModal({ ingId: s.ingredient_id, qtyBase: Number(s.shortage_qty) })}
-                  className="shrink-0 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-medium px-2.5 py-1"
+                  className="shrink-0 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium px-2.5 py-1"
                 >
                   Request
                 </button>
@@ -433,14 +433,14 @@ export function PantryManagerDashboard() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-[11px] font-medium px-2 py-1"
+                    className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium px-2 py-1"
                   >
                     <Printer className="w-3 h-3" /> Print
                   </button>
                   <button
                     type="button"
                     onClick={handleShareWhatsApp}
-                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-medium px-2 py-1"
+                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium px-2 py-1"
                   >
                     <MessageCircle className="w-3 h-3" /> WhatsApp
                   </button>
@@ -460,7 +460,7 @@ export function PantryManagerDashboard() {
                   <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold text-sm text-stone-900 truncate">{item.name}</p>
-                      <p className="text-[11px] text-stone-600">
+                      <p className="text-xs text-stone-600">
                         Usable: <strong className="text-red-700">{formatQuantity(item.in_stock, item.unit)}</strong>
                         {' · '}Alert: {formatQuantity(item.threshold, item.unit)}
                         {item.shortage > 0 && (
@@ -472,14 +472,14 @@ export function PantryManagerDashboard() {
                       <button
                         type="button"
                         onClick={() => setPrModal({ ingId: item.id, qtyBase: item.shortage || item.threshold || 1 })}
-                        className="rounded-lg bg-bakery-600 hover:bg-bakery-700 text-white text-[11px] font-medium px-2.5 py-1.5 whitespace-nowrap"
+                        className="rounded-lg bg-bakery-600 hover:bg-bakery-700 text-white text-xs font-medium px-2.5 py-1.5 whitespace-nowrap"
                       >
                         Send to GM
                       </button>
                       <button
                         type="button"
                         onClick={() => setStockInIngId(item.id)}
-                        className="rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-[11px] font-medium px-2.5 py-1.5 whitespace-nowrap"
+                        className="rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium px-2.5 py-1.5 whitespace-nowrap"
                       >
                         Stock In
                       </button>
@@ -531,14 +531,14 @@ export function PantryManagerDashboard() {
                           ({req.ingredients ? formatQuantity(Number(req.quantity), req.ingredients.unit) : req.quantity})
                         </span>
                       </p>
-                      <p className="text-[11px] text-stone-500 truncate">
+                      <p className="text-xs text-stone-500 truncate">
                         {req.suppliers?.name ?? 'Any supplier'}
                         {req.estimated_cost !== null ? ` · ${formatINR(Number(req.estimated_cost))}` : ''}
                       </p>
                     </div>
                     <Link
                       to="/purchase-requests"
-                      className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap ${
+                      className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${
                         req.status === 'approved'
                           ? 'bg-sky-100 text-sky-900 hover:bg-sky-200'
                           : 'bg-amber-100 text-amber-900'
@@ -587,7 +587,7 @@ export function PantryManagerDashboard() {
                             {ing?.name ?? `Ingredient #${b.ingredient_id}`}{' '}
                             <span className="font-mono text-stone-400">#{b.batch_id}</span>
                           </p>
-                          <p className="text-[11px] text-red-700">
+                          <p className="text-xs text-red-700">
                             {ing ? formatQuantity(b.quantity, ing.unit) : b.quantity} · Expired {b.expires_on}
                           </p>
                         </div>
@@ -596,14 +596,14 @@ export function PantryManagerDashboard() {
                             type="button"
                             disabled={busyBatchId === b.batch_id}
                             onClick={() => handleToggleQuarantine(b.batch_id, ing?.name ?? 'ingredient', true)}
-                            className="rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-[11px] font-medium px-2.5 py-1"
+                            className="rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-medium px-2.5 py-1"
                           >
                             {busyBatchId === b.batch_id ? '...' : 'Quarantine'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setWasteTargetId(b.ingredient_id)}
-                            className="rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 text-[11px] font-medium px-2 py-1"
+                            className="rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-medium px-2 py-1"
                           >
                             Waste
                           </button>
@@ -619,9 +619,9 @@ export function PantryManagerDashboard() {
                           <p className="font-semibold text-xs text-stone-900 truncate">
                             {ing?.name ?? `Ingredient #${b.ingredient_id}`}{' '}
                             <span className="font-mono text-stone-400">#{b.batch_id}</span>{' '}
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-red-100 text-red-800 ml-1">Locked</span>
+                            <span className="px-1.5 py-0.5 rounded-full text-xs bg-red-100 text-red-800 ml-1">Locked</span>
                           </p>
-                          <p className="text-[11px] text-stone-500 truncate">
+                          <p className="text-xs text-stone-500 truncate">
                             {ing ? formatQuantity(b.quantity, ing.unit) : b.quantity} · {b.quarantine_reason ?? 'Quarantined'}
                           </p>
                         </div>
@@ -629,7 +629,7 @@ export function PantryManagerDashboard() {
                           type="button"
                           disabled={busyBatchId === b.batch_id}
                           onClick={() => handleToggleQuarantine(b.batch_id, ing?.name ?? 'ingredient', false)}
-                          className="shrink-0 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 text-[11px] font-medium px-2.5 py-1"
+                          className="shrink-0 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 text-xs font-medium px-2.5 py-1"
                         >
                           Release
                         </button>
@@ -646,11 +646,11 @@ export function PantryManagerDashboard() {
                             {ing?.name ?? `Ingredient #${b.ingredient_id}`}{' '}
                             <span className="font-mono text-stone-400">#{b.batch_id}</span>
                           </p>
-                          <p className="text-[11px] text-stone-500">
+                          <p className="text-xs text-stone-500">
                             {ing ? formatQuantity(b.quantity, ing.unit) : b.quantity} · Exp {b.expires_on}
                           </p>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
                           {d === 0 ? 'Today' : `${d}d left`}
                         </span>
                       </div>
@@ -686,10 +686,10 @@ export function PantryManagerDashboard() {
                         <p className="font-medium text-stone-900 truncate">
                           {ing?.name ?? 'Ingredient'}
                           {m.note && (
-                            <span className="font-normal text-[11px] text-stone-500 ml-1.5">— {m.note}</span>
+                            <span className="font-normal text-xs text-stone-500 ml-1.5">— {m.note}</span>
                           )}
                         </p>
-                        <p className="text-[10px] text-stone-400">
+                        <p className="text-xs text-stone-400">
                           {new Date(m.created_at).toLocaleString('en-IN', {
                             month: 'short',
                             day: 'numeric',
@@ -703,7 +703,7 @@ export function PantryManagerDashboard() {
                           {m.quantity > 0 ? '+' : ''}
                           {ing ? formatQuantity(m.quantity, ing.unit) : m.quantity}
                         </span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${meta.style}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${meta.style}`}>
                           {meta.label}
                         </span>
                       </div>
@@ -719,7 +719,7 @@ export function PantryManagerDashboard() {
       {/* Quick Stock Count Ingredient Picker */}
       {showCountPicker && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-sm shadow-lg overflow-hidden">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-sm shadow-modal overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
               <h2 className="font-semibold text-sm text-stone-900">Select Ingredient to Count</h2>
               <button

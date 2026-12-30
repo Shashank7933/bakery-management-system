@@ -336,7 +336,7 @@ export function SalesHistoryTab({
                 <Receipt className="w-4 h-4 text-bakery-600" />
                 Bills ({filteredSales.length})
               </span>
-              <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
+              <div className="flex flex-wrap gap-1.5 text-xs font-medium">
                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                   Cash {formatINR(summary.byPayment.cash)}
                 </span>
@@ -383,11 +383,11 @@ export function SalesHistoryTab({
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {isVoid ? (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase bg-red-100 text-red-700">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-red-100 text-red-700">
                             Voided
                           </span>
                         ) : (
-                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase ${PAYMENT_BADGE[s.payment_method]}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${PAYMENT_BADGE[s.payment_method]}`}>
                             {s.payment_method}
                           </span>
                         )}
@@ -443,7 +443,7 @@ export function SalesHistoryTab({
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-semibold text-stone-900">Bill #{selectedSale.id}</h2>
                     {selectedSale.status === 'voided' && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase bg-red-100 text-red-700">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-red-100 text-red-700">
                         Voided
                       </span>
                     )}

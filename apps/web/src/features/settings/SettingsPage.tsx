@@ -221,13 +221,13 @@ export function SettingsPage() {
           <div key={role} className="bg-white border border-stone-200 rounded-xl p-3.5 flex flex-col justify-between gap-2">
             <div>
               <p className="font-medium text-xs text-stone-900">{ROLE_META[role].label}</p>
-              <p className="text-[11px] text-stone-500 mt-1 line-clamp-2">{ROLE_META[role].description}</p>
+              <p className="text-xs text-stone-500 mt-1 line-clamp-2">{ROLE_META[role].description}</p>
             </div>
             <a
               href={`/login/${ROLE_META[role].slug}`}
               target="_blank"
               rel="noreferrer"
-              className="text-[11px] font-mono text-bakery-700 hover:underline truncate"
+              className="text-xs font-mono text-bakery-700 hover:underline truncate"
             >
               /login/{ROLE_META[role].slug}
             </a>
@@ -345,7 +345,7 @@ export function SettingsPage() {
       {/* Add Team Member Modal */}
       {addOpen && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal">
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
               <h2 className="font-semibold text-stone-900">Add Team Member</h2>
               <button
@@ -449,7 +449,7 @@ export function SettingsPage() {
       {/* Edit Team Member Modal */}
       {editingMember && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal">
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
               <h2 className="font-semibold text-stone-900">Edit Team Member</h2>
               <button

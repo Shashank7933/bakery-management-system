@@ -24,7 +24,6 @@ import {
   type ProductCategory,
   type PurchaseRequest,
 } from '@bakery/shared';
-import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
 
 interface GmSalesSummary {
@@ -63,7 +62,6 @@ function formatINR(value: number): string {
 }
 
 export function GeneralManagerDashboard() {
-  const { profile } = useAuth();
 
   const [pantry, setPantry] = useState<PantryRow[]>([]);
   const [products, setProducts] = useState<GmProductRow[]>([]);
@@ -251,7 +249,7 @@ export function GeneralManagerDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900">
-            Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}
+            Operations overview
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
             General Manager overview — remaining pantry stock, remaining products &amp; today&apos;s sales
@@ -299,7 +297,7 @@ export function GeneralManagerDashboard() {
               <Bell className="w-4 h-4 text-amber-700" />
               Counter Bake Requests Waiting for Your Approval ({pendingRequests.length})
             </h2>
-            <span className="text-[11px] text-amber-800">
+            <span className="text-xs text-amber-800">
               Approved requests go straight to Production / Kitchen
             </span>
           </div>
@@ -315,7 +313,7 @@ export function GeneralManagerDashboard() {
                     {req.products?.name ?? `Product #${req.product_id}`}{' '}
                     <span className="text-bakery-700">· {req.quantity_requested} pcs</span>
                   </p>
-                  <p className="text-[11px] text-stone-500 truncate">
+                  <p className="text-xs text-stone-500 truncate">
                     From {req.requested_by_name ?? 'Counter'}
                     {req.note ? ` · ${req.note}` : ''}
                   </p>
@@ -355,7 +353,7 @@ export function GeneralManagerDashboard() {
               <ClipboardList className="w-4 h-4 text-sky-700" />
               Pantry Purchase Requests Waiting for Approval ({purchaseRequests.length})
             </h2>
-            <Link to="/purchase-requests" className="text-[11px] font-medium text-sky-800 hover:underline">
+            <Link to="/purchase-requests" className="text-xs font-medium text-sky-800 hover:underline">
               Open Purchase Requests →
             </Link>
           </div>
@@ -372,7 +370,7 @@ export function GeneralManagerDashboard() {
                       · {req.ingredients ? formatQuantity(Number(req.quantity), req.ingredients.unit) : req.quantity}
                     </span>
                   </p>
-                  <p className="text-[11px] text-stone-500 truncate">
+                  <p className="text-xs text-stone-500 truncate">
                     {req.suppliers?.name ?? 'Any supplier'}
                     {req.estimated_cost !== null ? ` · ₹${Number(req.estimated_cost).toLocaleString('en-IN')}` : ''}
                     {req.urgency !== 'normal' ? ` · ${req.urgency.toUpperCase()}` : ''}
@@ -411,7 +409,7 @@ export function GeneralManagerDashboard() {
           className="bg-white border border-stone-200 hover:border-bakery-400 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <span className="text-xs font-semibold text-stone-500">
               Remaining Pantry Stock
             </span>
             <div className="w-9 h-9 rounded-xl bg-bakery-100 text-bakery-700 flex items-center justify-center">
@@ -452,7 +450,7 @@ export function GeneralManagerDashboard() {
           className="bg-white border border-stone-200 hover:border-bakery-400 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <span className="text-xs font-semibold text-stone-500">
               Remaining Products
             </span>
             <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
@@ -481,7 +479,7 @@ export function GeneralManagerDashboard() {
         {/* 3. Today's Sales (read-only snapshot) */}
         <div className="bg-white border border-stone-200 rounded-2xl p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <span className="text-xs font-semibold text-stone-500">
               Today&apos;s Sales
             </span>
             <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -495,7 +493,7 @@ export function GeneralManagerDashboard() {
             <p className="text-xs text-stone-500 mt-1">
               {sales.today_bills} bill{sales.today_bills === 1 ? '' : 's'} · {sales.today_pieces} pcs sold today
             </p>
-            <div className="flex flex-wrap gap-1.5 mt-2 text-[11px] font-medium">
+            <div className="flex flex-wrap gap-1.5 mt-2 text-xs font-medium">
               <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                 Cash {formatINR(sales.cash_sales)}
               </span>
@@ -528,7 +526,7 @@ export function GeneralManagerDashboard() {
           </div>
 
           <div className="px-4 py-2.5 border-b border-stone-100 flex flex-wrap items-center gap-2 shrink-0 bg-stone-50/60">
-            <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-[11px] font-medium">
+            <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-xs font-medium">
               {(
                 [
                   ['all', `All (${pantryStats.total})`],
@@ -579,7 +577,7 @@ export function GeneralManagerDashboard() {
                   >
                     <div className="min-w-0">
                       <p className="font-medium text-stone-900 truncate">{item.name}</p>
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-xs text-stone-500">
                         {item.next_expiry ? `Next expiry: ${item.next_expiry}` : 'No expiry date'}
                       </p>
                     </div>
@@ -588,19 +586,19 @@ export function GeneralManagerDashboard() {
                         {formatQuantity(item.in_stock, item.unit)}
                       </span>
                       {isExpired ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
                           Expired
                         </span>
                       ) : item.is_low ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-800">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
                           Low
                         </span>
                       ) : isExpiring ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
                           {days}d left
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
                           OK
                         </span>
                       )}
@@ -628,7 +626,7 @@ export function GeneralManagerDashboard() {
           </div>
 
           <div className="px-4 py-2.5 border-b border-stone-100 flex flex-wrap items-center gap-2 shrink-0 bg-stone-50/60">
-            <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-[11px] font-medium">
+            <div className="inline-flex rounded-lg border border-stone-200 bg-white p-0.5 text-xs font-medium">
               {(
                 [
                   ['all', `All (${productStats.totalProducts})`],
@@ -687,7 +685,7 @@ export function GeneralManagerDashboard() {
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-stone-900 truncate">{item.name}</p>
-                        <p className="text-[11px] text-stone-500">
+                        <p className="text-xs text-stone-500">
                           Baked: {item.produced_pieces} · Sold: {item.sold_pieces}
                         </p>
                       </div>

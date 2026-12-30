@@ -305,7 +305,7 @@ export function PurchasesPage() {
                       Alert: {formatQuantity(item.threshold, item.unit)}
                     </p>
                     {item.shortage > 0 && (
-                      <p className="text-[11px] text-red-700 mt-0.5">
+                      <p className="text-xs text-red-700 mt-0.5">
                         At least {formatQuantity(item.shortage, item.unit)} below alert
                       </p>
                     )}

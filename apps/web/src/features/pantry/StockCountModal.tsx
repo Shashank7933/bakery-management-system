@@ -100,7 +100,7 @@ export function StockCountModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg overflow-hidden">
+      <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal overflow-hidden">
         <div className="flex items-start justify-between gap-2 px-5 py-4 border-b border-stone-200">
           <div>
             <h2 className="font-semibold text-stone-900 inline-flex items-center gap-2">

@@ -329,7 +329,7 @@ export function ComplaintsPage() {
               #{c.id} · {c.title}
             </p>
             <span
-              className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${STATUS_STYLE[c.status]}`}
+              className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${STATUS_STYLE[c.status]}`}
             >
               {STATUS_LABEL[c.status]}
             </span>
@@ -339,7 +339,7 @@ export function ComplaintsPage() {
             {c.description}
           </p>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
             <span
               className={`px-1.5 py-0.5 rounded font-semibold capitalize ${PRIORITY_STYLE[c.priority]}`}
             >
@@ -546,7 +546,7 @@ export function ComplaintsPage() {
                 Active Complaints ({activeComplaints.length})
               </h2>
               {isResolver && (
-                <span className="text-[11px] text-stone-500">Tick ☐ to mark solved</span>
+                <span className="text-xs text-stone-500">Tick checkbox to mark solved</span>
               )}
             </div>
 
@@ -555,7 +555,7 @@ export function ComplaintsPage() {
                 <div className="p-6 text-sm text-stone-500">Loading complaints...</div>
               ) : activeComplaints.length === 0 ? (
                 <div className="p-8 text-center text-xs text-stone-400">
-                  No active complaints pending — everything is clear!
+                  No active complaints pending
                 </div>
               ) : (
                 activeComplaints.map((c) => renderComplaintRow(c, false))
@@ -574,8 +574,8 @@ export function ComplaintsPage() {
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 Solved Box ({solvedComplaints.length})
               </h2>
-              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
-                {isResolver ? 'Untick ☑ to reopen' : ''}
+              <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
+                {isResolver ? 'Untick checkbox to reopen' : ''}
                 {showSolvedBox ? (
                   <ChevronDown className="w-4 h-4" />
                 ) : (

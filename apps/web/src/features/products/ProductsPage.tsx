@@ -347,7 +347,7 @@ export function ProductsPage() {
                     key={product.id}
                     type="button"
                     onClick={() => setSelectedId(product.id)}
-                    className={`group aspect-square text-left rounded-2xl border p-4 flex flex-col justify-between transition-all ${
+                    className={`group aspect-square text-left rounded-2xl border p-4 flex flex-col justify-between transition-colors ${
                       isSelected
                         ? 'bg-bakery-50 border-bakery-500 ring-2 ring-bakery-500/20 shadow-sm'
                         : 'bg-white border-stone-200 hover:border-bakery-400 hover:shadow-sm'
@@ -364,11 +364,11 @@ export function ProductsPage() {
                         <Icon className="w-5 h-5" />
                       </div>
                       {ready ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
                           <CheckCircle2 className="w-3 h-3" /> Ready
                         </span>
                       ) : (
-                        <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
+                        <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
                           Needs qty
                         </span>
                       )}
@@ -455,11 +455,11 @@ export function ProductsPage() {
                           <div className="flex items-center gap-2 whitespace-nowrap">
                             <span className="text-stone-700">{product.recipe_items.length} items</span>
                             {ready ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
                                 <CheckCircle2 className="w-3 h-3" /> Ready
                               </span>
                             ) : (
-                              <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
+                              <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
                                 Needs qty
                               </span>
                             )}
@@ -539,7 +539,7 @@ export function ProductsPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                  <h3 className="text-xs font-semibold text-stone-500">
                     Ingredients ({selectedProduct.recipe_items.length})
                   </h3>
                   <Link
@@ -580,7 +580,7 @@ export function ProductsPage() {
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal">
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
               <h2 className="font-semibold text-stone-900">
                 {editingProduct ? 'Edit Product' : 'Add Product'}

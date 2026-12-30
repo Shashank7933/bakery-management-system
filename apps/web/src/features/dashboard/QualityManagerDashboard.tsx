@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FileCheck2,
-  MessageSquareWarning,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
@@ -24,12 +23,11 @@ import {
   type Ingredient,
   type TemperatureLog,
 } from '@bakery/shared';
-import { useAuth } from '@/features/auth/AuthContext';
+import { btnIcon, btnPrimary, btnSecondary, TicketChip } from '@/components/ui/Ledger';
 import { WasteModal } from '@/features/pantry/PantryModals';
 import { supabase } from '@/lib/supabase';
 
 export function QualityManagerDashboard() {
-  const { profile } = useAuth();
 
   const [batches, setBatches] = useState<BatchStockRow[]>([]);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -167,7 +165,7 @@ export function QualityManagerDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900">
-            Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}
+            Quality &amp; hygiene
           </h1>
           <p className="text-xs text-stone-500 mt-0.5">
             Quality &amp; Hygiene cockpit — FSSAI checks, CCP temps, batch quarantine &amp; allergen compliance.
@@ -175,32 +173,25 @@ export function QualityManagerDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Link
-            to="/hygiene"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-3 py-2 whitespace-nowrap"
-          >
-            <ClipboardCheck className="w-3.5 h-3.5" /> Hygiene &amp; Temps
+          <Link to="/hygiene" className={btnPrimary}>
+            <ClipboardCheck className="w-4 h-4" strokeWidth={1.5} /> Hygiene &amp; temps
           </Link>
-          <Link
-            to="/allergens"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium px-3 py-2 whitespace-nowrap"
-          >
-            <Tag className="w-3.5 h-3.5 text-amber-600" /> Allergens ({allergenTaggedCount}/{totalProducts})
+          <Link to="/allergens" className={btnSecondary}>
+            <Tag className="w-4 h-4 text-ink-secondary" strokeWidth={1.5} />
+            Allergens
+            <span className="font-mono text-xs text-ink-muted tabular-nums">{allergenTaggedCount}/{totalProducts}</span>
           </Link>
-          <Link
-            to="/compliance"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-800 text-xs font-medium px-3 py-2 whitespace-nowrap"
-          >
-            <FileCheck2 className="w-3.5 h-3.5 text-teal-600" /> FSSAI Docs
+          <Link to="/compliance" className={btnSecondary}>
+            <FileCheck2 className="w-4 h-4 text-ink-secondary" strokeWidth={1.5} /> FSSAI docs
           </Link>
           <button
             type="button"
             onClick={loadData}
             disabled={loading}
             title="Refresh"
-            className="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-50 text-stone-700 p-2"
+            className={btnIcon}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
           </button>
         </div>
       </div>
@@ -219,47 +210,47 @@ export function QualityManagerDashboard() {
 
       {/* Row 2: 4 Focused QA KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
-        <Link to="/hygiene" className="bg-white border border-stone-200 hover:border-teal-400 rounded-2xl p-3.5 transition-colors">
-          <div className="flex items-center justify-between text-stone-500">
-            <span className="text-xs font-medium">Checks Today</span>
-            <ShieldCheck className="w-4 h-4 text-teal-600" />
+        <Link to="/hygiene" className="bg-surface border border-line hover:border-line-strong rounded-xl p-4 transition-colors">
+          <div className="flex items-center justify-between text-ink-muted">
+            <span className="text-[13px] font-medium">Checks today</span>
+            <ShieldCheck className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
           </div>
-          <p className="text-2xl font-semibold text-stone-900 mt-1">{stats.checksToday}</p>
-          <p className="text-[11px] text-stone-500 mt-0.5">GMP / SSOP / pest sign-offs</p>
+          <p className="text-2xl font-medium font-mono tabular-nums text-ink mt-1">{stats.checksToday}</p>
+          <p className="text-xs text-ink-muted mt-0.5">GMP / SSOP / pest sign-offs</p>
         </Link>
 
-        <Link to="/hygiene" className="bg-white border border-stone-200 hover:border-red-300 rounded-2xl p-3.5 transition-colors">
-          <div className="flex items-center justify-between text-stone-500">
-            <span className="text-xs font-medium">Temp / CCP Fails</span>
-            <Thermometer className={`w-4 h-4 ${stats.failedTemps.length > 0 ? 'text-red-600' : 'text-emerald-600'}`} />
+        <Link to="/hygiene" className="bg-surface border border-line hover:border-line-strong rounded-xl p-4 transition-colors">
+          <div className="flex items-center justify-between text-ink-muted">
+            <span className="text-[13px] font-medium">Temp / CCP fails</span>
+            <Thermometer className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
           </div>
-          <p className={`text-2xl font-semibold mt-1 ${stats.failedTemps.length > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
+          <p className={`text-2xl font-medium font-mono tabular-nums mt-1 ${stats.failedTemps.length > 0 ? 'text-negative' : 'text-positive'}`}>
             {stats.failedTemps.length}
           </p>
-          <p className="text-[11px] text-stone-500 mt-0.5">{stats.failedChecks.length} GMP check fails logged</p>
+          <p className="text-xs text-ink-muted mt-0.5">{stats.failedChecks.length} GMP check fails logged</p>
         </Link>
 
-        <Link to="/pantry" className="bg-white border border-stone-200 hover:border-red-300 rounded-2xl p-3.5 transition-colors">
-          <div className="flex items-center justify-between text-stone-500">
-            <span className="text-xs font-medium">Expired / Quarantined</span>
-            <ShieldAlert className={`w-4 h-4 ${stats.expiredUsable.length > 0 ? 'text-red-600' : 'text-stone-400'}`} />
+        <Link to="/pantry" className="bg-surface border border-line hover:border-line-strong rounded-xl p-4 transition-colors">
+          <div className="flex items-center justify-between text-ink-muted">
+            <span className="text-[13px] font-medium">Expired / quarantined</span>
+            <ShieldAlert className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
           </div>
-          <p className={`text-2xl font-semibold mt-1 ${stats.expiredUsable.length > 0 ? 'text-red-700' : 'text-stone-900'}`}>
+          <p className={`text-2xl font-medium font-mono tabular-nums mt-1 ${stats.expiredUsable.length > 0 ? 'text-negative' : 'text-ink'}`}>
             {stats.expiredUsable.length}
-            <span className="text-xs font-normal text-stone-500 ml-1.5">({stats.quarantined.length} locked)</span>
+            <span className="text-xs font-sans font-normal text-ink-muted ml-1.5">({stats.quarantined.length} locked)</span>
           </p>
-          <p className="text-[11px] text-stone-500 mt-0.5">{stats.expiringSoon.length} expiring within {EXPIRY_WARNING_DAYS}d</p>
+          <p className="text-xs text-ink-muted mt-0.5">{stats.expiringSoon.length} expiring within {EXPIRY_WARNING_DAYS}d</p>
         </Link>
 
-        <Link to="/compliance" className="bg-white border border-stone-200 hover:border-amber-300 rounded-2xl p-3.5 transition-colors">
-          <div className="flex items-center justify-between text-stone-500">
-            <span className="text-xs font-medium">Renewals ≤30d</span>
-            <FileCheck2 className={`w-4 h-4 ${stats.renewalsSoon.length > 0 ? 'text-amber-600' : 'text-teal-600'}`} />
+        <Link to="/compliance" className="bg-surface border border-line hover:border-line-strong rounded-xl p-4 transition-colors">
+          <div className="flex items-center justify-between text-ink-muted">
+            <span className="text-[13px] font-medium">Renewals ≤30d</span>
+            <FileCheck2 className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
           </div>
-          <p className={`text-2xl font-semibold mt-1 ${stats.renewalsSoon.length > 0 ? 'text-amber-700' : 'text-stone-900'}`}>
+          <p className={`text-2xl font-medium font-mono tabular-nums mt-1 ${stats.renewalsSoon.length > 0 ? 'text-warning' : 'text-ink'}`}>
             {stats.renewalsSoon.length}
           </p>
-          <p className="text-[11px] text-stone-500 mt-0.5">{compliance.length} FSSAI docs tracked</p>
+          <p className="text-xs text-ink-muted mt-0.5">{compliance.length} FSSAI docs tracked</p>
         </Link>
       </div>
 
@@ -270,12 +261,11 @@ export function QualityManagerDashboard() {
           {/* Top-Left: Food Safety Batch Actions */}
           <div className="bg-white border border-stone-200 rounded-2xl flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="px-4 py-3 border-b border-stone-200 flex items-center justify-between shrink-0">
-              <h2 className="font-semibold text-sm text-stone-900 inline-flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-red-600" />
-                Expired &amp; Quarantined Batches
+              <h2 className="font-medium text-sm text-ink inline-flex items-center gap-2">
+                Expired &amp; quarantined batches
               </h2>
-              <Link to="/pantry" className="text-xs font-medium text-teal-700 hover:underline inline-flex items-center gap-1">
-                Open Pantry <ArrowRight className="w-3.5 h-3.5" />
+              <Link to="/pantry" className="text-xs font-medium text-ink-secondary hover:text-accent transition-colors inline-flex items-center gap-1">
+                Open pantry <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </Link>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-stone-100">
@@ -288,12 +278,12 @@ export function QualityManagerDashboard() {
                   {stats.expiredUsable.map((b) => {
                     const ing = ingredientMap.get(b.ingredient_id);
                     return (
-                      <div key={`exp-${b.batch_id}`} className="px-4 py-2.5 bg-red-50/50 flex items-center justify-between gap-2">
+                      <div key={`exp-${b.batch_id}`} className="px-4 py-2.5 bg-negative-soft/50 flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-stone-900 truncate">
-                            {ing?.name ?? 'Ingredient'} <span className="font-mono text-stone-400">#{b.batch_id}</span>
+                          <p className="text-xs font-medium text-ink truncate">
+                            {ing?.name ?? 'Ingredient'} <span className="font-mono text-ink-muted">#{b.batch_id}</span>
                           </p>
-                          <p className="text-[11px] text-red-700">
+                          <p className="text-xs text-negative tabular-nums">
                             {ing ? formatQuantity(b.quantity, ing.unit) : b.quantity} · Expired {b.expires_on}
                           </p>
                         </div>
@@ -302,16 +292,17 @@ export function QualityManagerDashboard() {
                             type="button"
                             disabled={busyBatchId === b.batch_id}
                             onClick={() => handleQuarantine(b.batch_id, ing?.name ?? 'ingredient', true)}
-                            className="rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1"
+                            className="h-7 rounded-md border border-negative/25 bg-surface hover:bg-negative-soft text-negative text-xs font-medium px-2.5 transition-colors"
                           >
                             Quarantine
                           </button>
                           <button
                             type="button"
                             onClick={() => setWasteTargetId(b.ingredient_id)}
-                            className="rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 text-[11px] font-medium px-2 py-1"
+                            title="Log waste"
+                            className="h-7 rounded-md border border-line bg-surface hover:bg-raised text-ink-secondary text-xs px-2 transition-colors"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
                       </div>
@@ -324,15 +315,15 @@ export function QualityManagerDashboard() {
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-stone-900 truncate">
                             {ing?.name ?? 'Ingredient'} <span className="font-mono text-stone-400">#{b.batch_id}</span>
-                            <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] bg-red-100 text-red-800">Locked</span>
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-xs bg-red-100 text-red-800">Locked</span>
                           </p>
-                          <p className="text-[11px] text-stone-500 truncate">{b.quarantine_reason ?? 'Quarantined'}</p>
+                          <p className="text-xs text-stone-500 truncate">{b.quarantine_reason ?? 'Quarantined'}</p>
                         </div>
                         <button
                           type="button"
                           disabled={busyBatchId === b.batch_id}
                           onClick={() => handleQuarantine(b.batch_id, ing?.name ?? 'ingredient', false)}
-                          className="shrink-0 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 text-[11px] font-medium px-2.5 py-1"
+                          className="shrink-0 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 text-xs font-medium px-2.5 py-1"
                         >
                           Release
                         </button>
@@ -344,12 +335,16 @@ export function QualityManagerDashboard() {
                     const d = daysUntilExpiry(b.expires_on);
                     return (
                       <div key={`s-${b.batch_id}`} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-stone-900 truncate">
-                          {ing?.name ?? 'Ingredient'} <span className="font-mono text-stone-400">#{b.batch_id}</span>
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">
-                          {d === 0 ? 'Today' : `${d}d left`}
-                        </span>
+                        <div className="min-w-0">
+                          <p className="font-medium text-stone-900 truncate">
+                            {ing?.name ?? 'Ingredient'} <span className="font-mono text-stone-400">#{b.batch_id}</span>
+                          </p>
+                          <p className="text-xs text-stone-500 tabular-nums">
+                            {ing ? `${b.quantity} ${ing.unit}` : b.quantity}
+                            {b.expires_on ? ` · Exp ${b.expires_on}` : ''}
+                          </p>
+                        </div>
+                        <TicketChip code={d === 0 ? 'Today' : `${d}d left`} tone="warning" showDot />
                       </div>
                     );
                   })}
@@ -361,18 +356,17 @@ export function QualityManagerDashboard() {
           {/* Bottom-Left: Compliance Renewals */}
           <div className="bg-white border border-stone-200 rounded-2xl flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="px-4 py-3 border-b border-stone-200 flex items-center justify-between shrink-0">
-              <h2 className="font-semibold text-sm text-stone-900 inline-flex items-center gap-2">
-                <FileCheck2 className="w-4 h-4 text-teal-600" />
-                FSSAI &amp; Compliance Renewals
+              <h2 className="font-medium text-sm text-ink">
+                FSSAI &amp; compliance renewals
               </h2>
-              <Link to="/compliance" className="text-xs font-medium text-teal-700 hover:underline">Manage →</Link>
+              <Link to="/compliance" className="text-xs font-medium text-ink-secondary hover:text-accent transition-colors">Manage ↗</Link>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-stone-100">
               {compliance.length === 0 ? (
-                <div className="p-6 text-center space-y-2">
-                  <p className="text-xs text-stone-500">No FSSAI licenses, water tests, or pest-control logs added yet.</p>
-                  <Link to="/compliance" className="inline-flex rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-3 py-1.5">
-                    + Add Compliance Record
+                <div className="p-6 text-center space-y-2.5">
+                  <p className="text-xs text-ink-muted">No FSSAI licenses, water tests, or pest-control logs added yet</p>
+                  <Link to="/compliance" className={btnSecondary}>
+                    Add compliance record
                   </Link>
                 </div>
               ) : (
@@ -382,10 +376,10 @@ export function QualityManagerDashboard() {
                     <div key={r.id} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <p className="font-medium text-stone-900 truncate">{r.title}</p>
-                        <p className="text-[11px] text-stone-500">{r.expires_on ? `Expires ${r.expires_on}` : 'No expiry'}</p>
+                        <p className="text-xs text-stone-500">{r.expires_on ? `Expires ${r.expires_on}` : 'No expiry'}</p>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${
                           d === null || d > 30
                             ? 'bg-emerald-100 text-emerald-800'
                             : d >= 0
@@ -408,11 +402,10 @@ export function QualityManagerDashboard() {
           {/* Top-Right: Failed Checks & Escalations */}
           <div className="bg-white border border-stone-200 rounded-2xl flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="px-4 py-3 border-b border-stone-200 flex items-center justify-between shrink-0">
-              <h2 className="font-semibold text-sm text-stone-900 inline-flex items-center gap-2">
-                <MessageSquareWarning className="w-4 h-4 text-amber-600" />
-                Failed Checks &amp; GM Escalations
+              <h2 className="font-medium text-sm text-ink">
+                Failed checks &amp; GM escalations
               </h2>
-              <Link to="/complaints" className="text-xs font-medium text-teal-700 hover:underline">Complaints →</Link>
+              <Link to="/complaints" className="text-xs font-medium text-ink-secondary hover:text-accent transition-colors">Complaints ↗</Link>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-stone-100">
               {stats.failedChecks.length === 0 && stats.failedTemps.length === 0 ? (
@@ -425,7 +418,7 @@ export function QualityManagerDashboard() {
                     <div key={`ft-${t.id}`} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs bg-red-50/40">
                       <div className="min-w-0">
                         <p className="font-semibold text-stone-900 truncate">Temp Fail: {t.zone_name}</p>
-                        <p className="text-[11px] text-red-700">{t.reading_value} {t.unit} · {t.corrective_action ?? 'Out of range'}</p>
+                        <p className="text-xs text-red-700">{t.reading_value} {t.unit} · {t.corrective_action ?? 'Out of range'}</p>
                       </div>
                       <button
                         type="button"
@@ -436,7 +429,7 @@ export function QualityManagerDashboard() {
                             'quality',
                           )
                         }
-                        className="shrink-0 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-medium px-2.5 py-1"
+                        className="shrink-0 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium px-2.5 py-1"
                       >
                         Urgent → GM
                       </button>
@@ -446,7 +439,7 @@ export function QualityManagerDashboard() {
                     <div key={`fc-${c.id}`} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <p className="font-semibold text-stone-900 truncate">{c.checkpoint}</p>
-                        <p className="text-[11px] text-stone-500 truncate">{c.corrective_action ?? c.zone}</p>
+                        <p className="text-xs text-stone-500 truncate">{c.corrective_action ?? c.zone}</p>
                       </div>
                       <button
                         type="button"
@@ -457,7 +450,7 @@ export function QualityManagerDashboard() {
                             'hygiene',
                           )
                         }
-                        className="shrink-0 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-medium px-2.5 py-1"
+                        className="shrink-0 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium px-2.5 py-1"
                       >
                         Send → GM
                       </button>
@@ -471,15 +464,15 @@ export function QualityManagerDashboard() {
           {/* Bottom-Right: Recent Hygiene & Temp Activity */}
           <div className="bg-white border border-stone-200 rounded-2xl flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="px-4 py-3 border-b border-stone-200 flex items-center justify-between shrink-0">
-              <h2 className="font-semibold text-sm text-stone-900">Today&apos;s Hygiene &amp; CCP Feed</h2>
-              <Link to="/hygiene" className="text-xs font-medium text-teal-700 hover:underline">+ Log Check</Link>
+              <h2 className="font-medium text-sm text-ink">Today&apos;s hygiene &amp; CCP feed</h2>
+              <Link to="/hygiene" className="text-xs font-medium text-ink-secondary hover:text-accent transition-colors">Log check ↗</Link>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-stone-100">
               {checks.length === 0 && temps.length === 0 ? (
-                <div className="p-6 text-center space-y-2">
-                  <p className="text-xs text-stone-500">No checks logged yet today.</p>
-                  <Link to="/hygiene" className="inline-flex rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-3 py-1.5">
-                    Open Daily GMP Checklist
+                <div className="p-6 text-center space-y-2.5">
+                  <p className="text-xs text-ink-muted">No checks logged yet today</p>
+                  <Link to="/hygiene" className={btnSecondary}>
+                    Open daily GMP checklist
                   </Link>
                 </div>
               ) : (
@@ -487,17 +480,13 @@ export function QualityManagerDashboard() {
                   {temps.slice(0, 4).map((t) => (
                     <div key={`rt-${t.id}`} className="px-4 py-2 flex items-center justify-between gap-2 text-xs">
                       <span className="font-medium text-stone-900 truncate">{t.zone_name} · {t.reading_value} {t.unit}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${t.is_pass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
-                        {t.is_pass ? 'TEMP OK' : 'TEMP FAIL'}
-                      </span>
+                      <TicketChip code={t.is_pass ? 'Temp OK' : 'Temp fail'} tone={t.is_pass ? 'positive' : 'negative'} showDot />
                     </div>
                   ))}
                   {checks.slice(0, 6).map((c) => (
                     <div key={`rc-${c.id}`} className="px-4 py-2 flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-stone-900 truncate">{c.checkpoint} ({c.shift})</span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${c.status === 'pass' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
-                        {c.status}
-                      </span>
+                      <span className="font-medium text-ink truncate">{c.checkpoint} ({c.shift})</span>
+                      <TicketChip code={c.status === 'pass' ? 'Pass' : 'Fail'} tone={c.status === 'pass' ? 'positive' : 'negative'} showDot />
                     </div>
                   ))}
                 </>

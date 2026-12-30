@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowUpRight, Plus, RefreshCw } from 'lucide-react';
+import { AlertCircle, Plus, RefreshCw } from 'lucide-react';
 import {
   daysUntilExpiry,
   EXPIRY_WARNING_DAYS,
@@ -8,7 +8,15 @@ import {
   type FinishedStockRow,
   type PantryRow,
 } from '@bakery/shared';
-import { useAuth } from '@/features/auth/AuthContext';
+import {
+  btnIcon,
+  btnPrimary,
+  btnSecondary,
+  LedgerCard,
+  PageHeader,
+  StatTile,
+  TicketChip,
+} from '@/components/ui/Ledger';
 import { supabase } from '@/lib/supabase';
 
 interface SecuritySnapshot {
@@ -54,7 +62,7 @@ function localToday(): string {
 
 function formatINR(value: number): string {
   const num = Number(value);
-  const abs = Math.abs(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const abs = Math.abs(Math.round(num)).toLocaleString('en-IN');
   return num < 0 ? `−₹${abs}` : `₹${abs}`;
 }
 
@@ -70,14 +78,10 @@ function slotDeadlineMs(deliveryDate: string, slot: DeliverySlot): number {
 }
 
 export function AdminDashboard() {
-  const { profile } = useAuth();
   const now = new Date();
   const todayStr = localToday();
   const monthStartStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
   const monthLabel = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-  const headingName = profile?.full_name
-    ? `Hi, ${profile.full_name.replace(/^Demo\s+/i, '')}`
-    : 'Admin Overview';
 
   const [sec, setSec] = useState<SecuritySnapshot | null>(null);
   const [todayPnl, setTodayPnl] = useState<PnlSummary | null>(null);
@@ -178,10 +182,7 @@ export function AdminDashboard() {
         .reduce((s, m) => s + Number(m.quantity), 0);
       return sum + qty * Number(b.cost_per_unit);
     }, 0);
-    const paidTotal = ((supPayRes.data ?? []) as { amount: number }[]).reduce(
-      (s, p) => s + Number(p.amount),
-      0,
-    );
+    const paidTotal = ((supPayRes.data ?? []) as { amount: number }[]).reduce((s, p) => s + Number(p.amount), 0);
     setSupplierDue(Math.max(0, purchasedTotal - paidTotal));
 
     const sals = (salRes.data ?? []) as { status: string }[];
@@ -239,241 +240,199 @@ export function AdminDashboard() {
   const net = mtdPnl?.net_profit ?? 0;
 
   return (
-    <div className="space-y-8 py-2">
-      {/* Calm Minimal Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-stone-400">{monthLabel} · System &amp; Operations</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-stone-900 mt-1">{headingName}</h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/reports"
-            className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            Reports <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
-          <Link
-            to="/settings"
-            className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            Team ({teamCount}) <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
-          <Link
-            to="/sales"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" /> POS Sale
-          </Link>
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            title="Refresh"
-            className="rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-500 p-2 transition-colors"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        meta={<span>System &amp; operations · {monthLabel}</span>}
+        title="Admin console"
+        actions={
+          <>
+            <Link to="/reports" className={btnSecondary}>Reports</Link>
+            <Link to="/settings" className={btnSecondary}>
+              Team
+              <span className="font-mono text-xs text-ink-muted tabular-nums">{teamCount}</span>
+            </Link>
+            <Link to="/sales" className={btnPrimary}>
+              <Plus className="w-4 h-4" strokeWidth={1.5} />
+              POS sale
+            </Link>
+            <button type="button" onClick={loadData} disabled={loading} title="Refresh" className={btnIcon}>
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+            </button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs text-red-800 inline-flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" /> {error}
+        <div className="bg-negative-soft border border-negative/20 rounded-lg px-4 py-2.5 text-sm text-negative inline-flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} /> {error}
         </div>
       )}
 
-      {/* 4 Live Security & Operations KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-stone-200/80 rounded-2xl p-5">
-          <p className="text-xs text-stone-400">RLS Coverage</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${metrics.rlsHealthy ? 'text-emerald-700' : 'text-red-700'}`}>
-            {sec ? `${sec.rls_enabled_tables} / ${sec.total_tables}` : '—'}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {sec ? `${sec.total_policies} active policies` : 'Checking tables...'}
-          </p>
-        </div>
-
-        <div className="bg-white border border-stone-200/80 rounded-2xl p-5">
-          <p className="text-xs text-stone-400">Function Exposure</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${metrics.exposureCount === 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-            {sec ? `${metrics.exposureCount} exposed` : '—'}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {sec ? `${sec.invoker_views}/${sec.total_views} invoker views` : 'Checking RPCs...'}
-          </p>
-        </div>
-
-        <Link to="/bake-requests" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Action Needed</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${metrics.totalApprovals > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
-            {metrics.totalApprovals}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {metrics.totalApprovals > 0 ? 'Pending queues & issues' : 'All queues clear'}
-          </p>
-        </Link>
-
-        <Link to="/reports" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Net Profit (MTD)</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${net >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-            {formatINR(net)}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            In {formatINR(mtdPnl?.revenue ?? 0)} · Out {formatINR(metrics.outflow)}
-          </p>
-        </Link>
+        <StatTile
+          label="RLS coverage"
+          value={sec ? `${sec.rls_enabled_tables} / ${sec.total_tables}` : '—'}
+          meta={sec ? `${sec.total_policies} active policies` : 'Checking tables'}
+          tone={metrics.rlsHealthy ? 'positive' : 'negative'}
+        />
+        <StatTile
+          label="Function exposure"
+          value={sec ? String(metrics.exposureCount) : '—'}
+          meta={sec ? `${sec.invoker_views} / ${sec.total_views} invoker views` : 'Checking RPCs'}
+          tone={metrics.exposureCount === 0 ? 'positive' : 'negative'}
+        />
+        <StatTile
+          label="Action needed"
+          value={metrics.totalApprovals}
+          meta={metrics.totalApprovals > 0 ? 'Pending queues & issues' : 'All queues clear'}
+          tone={metrics.totalApprovals > 0 ? 'warning' : 'positive'}
+          to="/bake-requests"
+        />
+        <StatTile
+          label="Net profit (month to date)"
+          value={formatINR(net)}
+          meta={`In ${formatINR(mtdPnl?.revenue ?? 0)} · Out ${formatINR(metrics.outflow)}`}
+          tone={net >= 0 ? 'positive' : 'negative'}
+          to="/reports"
+        />
       </div>
 
-      {/* 3 Spacious Minimal Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* 1. Live Security Health */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-stone-900">Live Security Status</h2>
-              <Link to="/settings" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                Roles <ArrowUpRight className="w-3.5 h-3.5" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <LedgerCard
+          title="Live security status"
+          actionLabel="Roles"
+          actionTo="/settings"
+          footer={
+            <div className="flex items-center gap-2">
+              <Link to="/settings" className={`${btnSecondary} flex-1`}>Team &amp; roles</Link>
+              <Link to="/compliance" className={`${btnSecondary} flex-1`}>FSSAI docs</Link>
+            </div>
+          }
+        >
+          <div className="divide-y divide-line text-sm">
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">RLS-protected tables</span>
+              <span className={`font-mono text-[13px] tabular-nums whitespace-nowrap ${metrics.rlsHealthy ? 'text-positive' : 'text-negative'}`}>
+                {sec ? `${sec.rls_enabled_tables} / ${sec.total_tables}` : '—'}
+              </span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Security-invoker views</span>
+              <span className={`font-mono text-[13px] tabular-nums whitespace-nowrap ${metrics.viewsHealthy ? 'text-positive' : 'text-negative'}`}>
+                {sec ? `${sec.invoker_views} / ${sec.total_views}` : '—'}
+              </span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Anon / public RPCs</span>
+              <span className={`font-mono text-[13px] tabular-nums whitespace-nowrap ${(sec?.anon_exposed_functions ?? 0) === 0 ? 'text-positive' : 'text-negative'}`}>
+                {sec?.anon_exposed_functions ?? 0}
+              </span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Exposed trigger functions</span>
+              <span className={`font-mono text-[13px] tabular-nums whitespace-nowrap ${(sec?.trigger_exposed_functions ?? 0) === 0 ? 'text-positive' : 'text-negative'}`}>
+                {sec?.trigger_exposed_functions ?? 0}
+              </span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Active RLS policies</span>
+              <span className="font-mono text-[13px] tabular-nums whitespace-nowrap text-ink">{sec?.total_policies ?? '—'}</span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Demo accounts</span>
+              <TicketChip
+                code={String(sec?.demo_accounts_count ?? 0)}
+                tone={(sec?.demo_accounts_count ?? 0) > 0 ? 'warning' : 'positive'}
+                showDot
+              />
+            </div>
+          </div>
+        </LedgerCard>
+
+        <LedgerCard
+          title="Approvals & queues"
+          meta={`${metrics.totalApprovals} open`}
+          footer={
+            <div className="flex items-center gap-2">
+              <Link to="/expenses" className={`${btnSecondary} flex-1`}>Expenses</Link>
+              <Link to="/complaints" className={`${btnSecondary} flex-1`}>Complaints</Link>
+            </div>
+          }
+        >
+          <div className="divide-y divide-line text-sm">
+            {[
+              { label: 'Bake requests', count: pendingBake, to: '/bake-requests' },
+              { label: 'Recipe changes', count: pendingRecipe, to: '/recipe-approvals' },
+              { label: 'Purchase requests', count: pendingPurchase, to: '/purchase-requests' },
+              { label: 'Expense approvals', count: pendingExpenses, to: '/expenses' },
+              { label: 'Open complaints', count: openComplaints, to: '/complaints' },
+              { label: 'COD handovers', count: metrics.codDueCount, to: '/deliveries' },
+            ].map((row) => (
+              <Link
+                key={row.label}
+                to={row.to}
+                className="h-10 flex items-center justify-between gap-3 hover:text-accent transition-colors"
+              >
+                <span className="text-ink-secondary whitespace-nowrap">{row.label}</span>
+                <TicketChip
+                  code={String(row.count)}
+                  tone={row.count > 0 ? 'warning' : 'neutral'}
+                  showDot={row.count > 0}
+                />
               </Link>
-            </div>
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">RLS-protected tables</span>
-                <span className={`font-semibold ${metrics.rlsHealthy ? 'text-emerald-700' : 'text-red-700'}`}>
-                  {sec ? `${sec.rls_enabled_tables} / ${sec.total_tables}` : '—'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Security-invoker views</span>
-                <span className={`font-semibold ${metrics.viewsHealthy ? 'text-emerald-700' : 'text-red-700'}`}>
-                  {sec ? `${sec.invoker_views} / ${sec.total_views}` : '—'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Anon / PUBLIC RPCs</span>
-                <span className={`font-semibold ${(sec?.anon_exposed_functions ?? 0) === 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-                  {sec?.anon_exposed_functions ?? 0}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Exposed trigger funcs</span>
-                <span className={`font-semibold ${(sec?.trigger_exposed_functions ?? 0) === 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-                  {sec?.trigger_exposed_functions ?? 0}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Active RLS policies</span>
-                <span className="font-semibold text-stone-900">{sec?.total_policies ?? '—'}</span>
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-stone-100">
-                <span className="text-stone-500">Demo accounts (@demo.bakery)</span>
-                <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${(sec?.demo_accounts_count ?? 0) > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                  {sec?.demo_accounts_count ?? 0}
-                </span>
-              </div>
-            </div>
+            ))}
           </div>
+        </LedgerCard>
 
-          <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-            <Link to="/settings" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              Team &amp; Roles
-            </Link>
-            <Link to="/compliance" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              FSSAI Docs
-            </Link>
-          </div>
-        </section>
-
-        {/* 2. Approvals & Queues */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-stone-900">Approvals &amp; Queues</h2>
-              <span className="text-xs text-stone-400">{metrics.totalApprovals} open</span>
+        <LedgerCard
+          title="Operations & finance"
+          actionLabel="P&L"
+          actionTo="/reports"
+          footer={
+            <div className="flex items-center gap-2">
+              <Link to="/pantry" className={`${btnSecondary} flex-1`}>Pantry</Link>
+              <Link to="/salaries" className={`${btnSecondary} flex-1`}>Salaries</Link>
             </div>
-            <div className="space-y-2.5 text-xs">
-              {[
-                { label: 'Bake Requests', count: pendingBake, to: '/bake-requests' },
-                { label: 'Recipe Changes', count: pendingRecipe, to: '/recipe-approvals' },
-                { label: 'Purchase Requests', count: pendingPurchase, to: '/purchase-requests' },
-                { label: 'Expense Approvals', count: pendingExpenses, to: '/expenses' },
-                { label: 'Open Complaints', count: openComplaints, to: '/complaints' },
-                { label: 'COD Handovers', count: metrics.codDueCount, to: '/deliveries' },
-              ].map((row) => (
-                <Link key={row.label} to={row.to} className="flex items-center justify-between py-1 hover:text-stone-950 transition-colors">
-                  <span className="text-stone-600">{row.label}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${row.count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400'}`}>
-                    {row.count}
-                  </span>
-                </Link>
-              ))}
+          }
+        >
+          <div className="divide-y divide-line text-sm">
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Today&apos;s sales</span>
+              <span className="font-mono text-[13px] tabular-nums whitespace-nowrap text-ink">
+                {formatINR(todayPnl?.revenue ?? 0)} ({todayPnl?.bills ?? 0})
+              </span>
             </div>
-          </div>
-
-          <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-            <Link to="/expenses" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              Expenses
-            </Link>
-            <Link to="/complaints" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              Complaints
-            </Link>
-          </div>
-        </section>
-
-        {/* 3. Operations & Finance */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-stone-900">Operations &amp; Finance</h2>
-              <Link to="/reports" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                P&amp;L <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Ready stock</span>
+              <span className="font-mono text-[13px] tabular-nums whitespace-nowrap text-ink">{metrics.displayPieces} pcs</span>
             </div>
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Today&apos;s sales</span>
-                <span className="font-semibold text-stone-900">{formatINR(todayPnl?.revenue ?? 0)} ({todayPnl?.bills ?? 0})</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Ready on display</span>
-                <span className="font-semibold text-stone-900">{metrics.displayPieces} pcs</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Baked today</span>
-                <span className="font-semibold text-stone-900">{batchesToday} batch{batchesToday === 1 ? '' : 'es'}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Deliveries</span>
-                <span className="font-semibold text-stone-900">
-                  {metrics.activeDeliveries} active · {metrics.onTimeRate !== null ? `${metrics.onTimeRate}% OT` : '—'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-stone-500">Pantry &amp; QA</span>
-                <span className={`font-semibold ${metrics.lowStock + metrics.expiring + qaFailsToday > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
-                  {metrics.lowStock} low · {metrics.expiring} exp · {qaChecksToday} QA
-                </span>
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-stone-100">
-                <span className="text-stone-500">Dues &amp; payroll</span>
-                <span className="font-medium text-stone-700">
-                  {formatINR(supplierDue)} · {salaryPaidCount}/{teamCount} paid
-                </span>
-              </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Baked today</span>
+              <span className="font-mono text-[13px] tabular-nums whitespace-nowrap text-ink">{batchesToday} batches</span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Deliveries</span>
+              <span className="font-mono text-[13px] tabular-nums whitespace-nowrap text-ink">
+                {metrics.activeDeliveries} active{metrics.onTimeRate !== null ? ` · ${metrics.onTimeRate}%` : ''}
+              </span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Pantry</span>
+              <span
+                title={`${metrics.lowStock} low stock · ${metrics.expiring} expiring · ${qaChecksToday} QA checks today`}
+                className={`font-mono text-[13px] tabular-nums whitespace-nowrap ${metrics.lowStock + metrics.expiring + qaFailsToday > 0 ? 'text-negative' : 'text-positive'}`}
+              >
+                {metrics.lowStock} low · {metrics.expiring} exp · {qaChecksToday} QA
+              </span>
+            </div>
+            <div className="h-10 flex items-center justify-between gap-3">
+              <span className="text-ink-secondary whitespace-nowrap">Dues &amp; pay</span>
+              <span className="font-mono text-[13px] tabular-nums whitespace-nowrap text-ink">
+                {formatINR(supplierDue)} · {salaryPaidCount}/{teamCount}
+              </span>
             </div>
           </div>
-
-          <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-            <Link to="/pantry" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              Pantry
-            </Link>
-            <Link to="/salaries" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              Salaries
-            </Link>
-          </div>
-        </section>
+        </LedgerCard>
       </div>
     </div>
   );

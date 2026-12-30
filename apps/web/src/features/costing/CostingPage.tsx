@@ -206,7 +206,7 @@ export function CostingPage() {
           ? 'bg-amber-100 text-amber-800'
           : 'bg-red-100 text-red-800';
     return (
-      <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${style}`}>
+      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${style}`}>
         {margin.toFixed(1)}%
       </span>
     );
@@ -215,7 +215,7 @@ export function CostingPage() {
   function categoryBadge(cat: ProductCategory) {
     return (
       <span
-        className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium capitalize ${
+        className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium capitalize ${
           cat === 'bread' ? 'bg-bakery-100 text-bakery-900' : 'bg-violet-100 text-violet-900'
         }`}
       >
@@ -390,19 +390,19 @@ export function CostingPage() {
 
                 <div className="grid grid-cols-3 gap-2 mt-3 text-center">
                   <div className="bg-stone-50 rounded-lg p-2">
-                    <p className="text-[11px] text-stone-500">Cost / pc</p>
+                    <p className="text-xs text-stone-500">Cost / pc</p>
                     <p className="text-sm font-semibold text-stone-900 mt-0.5">
                       {selected.costPerPiece !== null ? formatINR(selected.costPerPiece) : '—'}
                     </p>
                   </div>
                   <div className="bg-stone-50 rounded-lg p-2">
-                    <p className="text-[11px] text-stone-500">Price / pc</p>
+                    <p className="text-xs text-stone-500">Price / pc</p>
                     <p className="text-sm font-semibold text-stone-900 mt-0.5">
                       {selected.sellingPrice !== null ? formatINR(selected.sellingPrice) : '—'}
                     </p>
                   </div>
                   <div className="bg-bakery-50 rounded-lg p-2">
-                    <p className="text-[11px] text-stone-600">Profit / pc</p>
+                    <p className="text-xs text-stone-600">Profit / pc</p>
                     <p className={`text-sm font-semibold mt-0.5 ${selected.profitPerPiece !== null && selected.profitPerPiece < 0 ? 'text-red-700' : 'text-emerald-700'}`}>
                       {selected.profitPerPiece !== null ? formatINR(selected.profitPerPiece) : '—'}
                     </p>
@@ -412,7 +412,7 @@ export function CostingPage() {
 
               <div className="flex-1 overflow-y-auto p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                  <h3 className="text-xs font-semibold text-stone-500">
                     Cost Breakdown (Batch: {formatINR(selected.batchCost)})
                   </h3>
                   {isOwner && (

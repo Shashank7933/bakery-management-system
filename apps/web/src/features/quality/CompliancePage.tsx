@@ -198,7 +198,7 @@ export function CompliancePage() {
             return (
               <div key={r.id} className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-teal-700 uppercase">{CAT_LABELS[r.category]}</p>
+                  <p className="text-xs font-medium text-teal-700 uppercase">{CAT_LABELS[r.category]}</p>
                   <p className="font-semibold text-sm text-stone-900">{r.title}</p>
                   <p className="text-xs text-stone-500 mt-0.5">
                     {r.reference_no ? `Ref: ${r.reference_no} · ` : ''}
@@ -218,7 +218,7 @@ export function CompliancePage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg overflow-hidden">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
               <h2 className="font-semibold text-stone-900">Add Compliance Record</h2>
               <button type="button" onClick={() => setShowModal(false)} className="text-stone-400 hover:text-stone-700">

@@ -21,7 +21,7 @@ import {
 } from '@/features/sales/types';
 
 export function CounterManagerDashboard() {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
 
   const [mySales, setMySales] = useState<SaleWithItems[]>([]);
   const [displayStock, setDisplayStock] = useState<FinishedStockRow[]>([]);
@@ -120,7 +120,7 @@ export function CounterManagerDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900">
-            Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}
+            Counter shift
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
             Counter Manager shift overview — your sales, live display stock &amp; bake requests
@@ -270,7 +270,7 @@ export function CounterManagerDashboard() {
                   >
                     <div className="min-w-0">
                       <p className="font-medium text-stone-900 truncate">{p.name}</p>
-                      <p className="text-[11px] text-stone-500 capitalize">{p.category}</p>
+                      <p className="text-xs text-stone-500 capitalize">{p.category}</p>
                     </div>
                     <span
                       className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
@@ -329,7 +329,7 @@ export function CounterManagerDashboard() {
                         Bill #{s.id}
                         {s.customer_name ? ` · ${s.customer_name}` : ''}
                       </p>
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-xs text-stone-500">
                         {new Date(s.sold_at).toLocaleTimeString('en-IN', {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -339,7 +339,7 @@ export function CounterManagerDashboard() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
                           isVoid ? 'bg-red-100 text-red-700' : PAYMENT_BADGE[s.payment_method]
                         }`}
                       >

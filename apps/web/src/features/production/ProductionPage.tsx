@@ -501,7 +501,7 @@ export function ProductionPage() {
             )}
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-2">
+              <h3 className="text-xs font-semibold text-stone-500 mb-2">
                 Ingredients to deduct
               </h3>
               <div className="border border-stone-200 rounded-xl overflow-hidden">
@@ -528,15 +528,15 @@ export function ProductionPage() {
                           {!item.trackStock ? (
                             <span className="text-xs text-stone-500">Not deducted</span>
                           ) : item.needed === null ? (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
                               Missing qty
                             </span>
                           ) : item.hasEnough ? (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
                               OK
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-800 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 whitespace-nowrap">
                               Short {formatQuantity(item.needed - item.available, item.unit)}
                             </span>
                           )}
@@ -612,7 +612,7 @@ export function ProductionPage() {
 
                     {isSelected && (
                       <div className="px-5 pb-3 pt-1 bg-bakery-50/50 border-t border-bakery-100">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500 mb-1.5">
+                        <p className="text-xs font-semibold text-stone-500 mb-1.5">
                           Deducted Batches
                         </p>
                         {loadingDeductions ? (

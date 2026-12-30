@@ -234,7 +234,7 @@ export function MarginReportsPage() {
           <p className="text-2xl font-semibold text-stone-900 mt-1">
             {kpis.avgMargin.toFixed(1)}%
           </p>
-          <p className="text-[11px] text-stone-500 mt-1">
+          <p className="text-xs text-stone-500 mt-1">
             Breads {kpis.breadAvg.toFixed(1)}% · Biscuits {kpis.biscuitAvg.toFixed(1)}%
           </p>
         </div>
@@ -249,7 +249,7 @@ export function MarginReportsPage() {
               ? `${kpis.highest.margin_pct.toFixed(1)}%`
               : '—'}
           </p>
-          <p className="text-[11px] text-stone-500 mt-1 truncate">
+          <p className="text-xs text-stone-500 mt-1 truncate">
             {kpis.highest?.name ?? 'No data'}
           </p>
         </div>
@@ -265,7 +265,7 @@ export function MarginReportsPage() {
             {kpis.lowCount}
             <span className="text-sm font-normal text-stone-500"> items</span>
           </p>
-          <p className="text-[11px] text-stone-500 mt-1 truncate">
+          <p className="text-xs text-stone-500 mt-1 truncate">
             Lowest: {kpis.lowest ? `${kpis.lowest.name} (${kpis.lowest.margin_pct?.toFixed(1)}%)` : '—'}
           </p>
         </div>
@@ -278,7 +278,7 @@ export function MarginReportsPage() {
           <p className="text-2xl font-semibold text-bakery-700 mt-1">
             {formatINR(kpis.totalEstProfit)}
           </p>
-          <p className="text-[11px] text-stone-500 mt-1">
+          <p className="text-xs text-stone-500 mt-1">
             {formatINR(kpis.totalRevenue)} rev · {kpis.totalUnitsSold} pcs ({kpis.periodMarginPct.toFixed(1)}%)
           </p>
         </div>
@@ -386,7 +386,7 @@ export function MarginReportsPage() {
             </div>
           ) : (
             <table className="w-full text-sm text-left">
-              <thead className="bg-stone-50 text-[11px] uppercase text-stone-500 border-b border-stone-200 sticky top-0">
+              <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200 sticky top-0">
                 <tr>
                   <th className="px-4 py-2.5">Product</th>
                   <th className="px-3 py-2.5 text-right">Sell Price</th>
@@ -421,7 +421,7 @@ export function MarginReportsPage() {
                     <tr key={r.product_id} className="hover:bg-stone-50">
                       <td className="px-4 py-3">
                         <p className="font-medium text-stone-900">{r.name}</p>
-                        <p className="text-[11px] text-stone-500 capitalize">
+                        <p className="text-xs text-stone-500 capitalize">
                           {r.category}
                           {r.missing_cost_items > 0 && ' · Incomplete cost data'}
                         </p>

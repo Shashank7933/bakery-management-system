@@ -302,10 +302,10 @@ export function PurchaseRequestsPage() {
                     <span className="font-semibold text-bakery-800">
                       {ing ? formatQuantity(Number(req.quantity), ing.unit) : req.quantity}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium uppercase ${urgencyBadge[req.urgency]}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium uppercase ${urgencyBadge[req.urgency]}`}>
                       {req.urgency}
                     </span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${sMeta.style}`}>
+                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${sMeta.style}`}>
                       {sMeta.label}
                     </span>
                   </div>
@@ -436,7 +436,7 @@ export function PurchaseRequestsPage() {
       {/* GM Review Modal */}
       {reviewingReq && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg overflow-hidden">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
               <h2 className="font-semibold text-stone-900">
                 {reviewingReq.action === 'approve' ? 'Approve' : 'Reject'} Request #{reviewingReq.req.id}
@@ -587,7 +587,7 @@ export function NewPurchaseRequestModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg overflow-hidden">
+      <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal overflow-hidden">
         <div className="px-5 py-4 border-b border-stone-200 flex items-start justify-between">
           <div>
             <h2 className="font-semibold text-stone-900">New Purchase Request</h2>
@@ -780,7 +780,7 @@ function ReceiveRequestModal({ request, suppliers, onClose, onSaved }: ReceiveMo
 
   return (
     <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg overflow-hidden">
+      <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal overflow-hidden">
         <div className="px-5 py-4 border-b border-stone-200 flex items-start justify-between">
           <div>
             <h2 className="font-semibold text-stone-900">Mark Request #{request.id} Received</h2>

@@ -62,7 +62,7 @@ export function ApprovedBakeRequestsBanner({ onSelectProduct }: ApprovedBakeRequ
           <Bell className="w-4 h-4 text-bakery-600" />
           Approved Bake Requests from General Manager ({requests.length})
         </h2>
-        <span className="text-[11px] text-bakery-700">Tap Load to fill the batch form below</span>
+        <span className="text-xs text-bakery-700">Tap Load to fill the batch form below</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -76,7 +76,7 @@ export function ApprovedBakeRequestsBanner({ onSelectProduct }: ApprovedBakeRequ
                 {req.products?.name ?? `Product #${req.product_id}`}{' '}
                 <span className="text-bakery-700">· {req.quantity_requested} pcs</span>
               </p>
-              <p className="text-[11px] text-stone-500 truncate">
+              <p className="text-xs text-stone-500 truncate">
                 {req.status === 'baking' ? 'Currently baking' : 'Approved by GM'}
                 {req.note ? ` · ${req.note}` : ''}
               </p>
@@ -88,7 +88,7 @@ export function ApprovedBakeRequestsBanner({ onSelectProduct }: ApprovedBakeRequ
                   <button
                     type="button"
                     onClick={() => onSelectProduct(req.product_id, req.quantity_requested)}
-                    className="rounded-lg border border-stone-300 bg-white hover:bg-stone-100 px-2 py-1 text-[11px] font-medium text-stone-700"
+                    className="rounded-lg border border-stone-300 bg-white hover:bg-stone-100 px-2 py-1 text-xs font-medium text-stone-700"
                   >
                     Load
                   </button>
@@ -98,7 +98,7 @@ export function ApprovedBakeRequestsBanner({ onSelectProduct }: ApprovedBakeRequ
                     type="button"
                     disabled={busyId === req.id}
                     onClick={() => updateStatus(req.id, 'baking')}
-                    className="inline-flex items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 px-2.5 py-1 text-[11px] font-semibold text-white"
+                    className="inline-flex items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 px-2.5 py-1 text-xs font-semibold text-white"
                   >
                     <Flame className="w-3 h-3" /> Start
                   </button>
@@ -107,7 +107,7 @@ export function ApprovedBakeRequestsBanner({ onSelectProduct }: ApprovedBakeRequ
                     type="button"
                     disabled={busyId === req.id}
                     onClick={() => updateStatus(req.id, 'done')}
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-2.5 py-1 text-[11px] font-semibold text-white"
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-2.5 py-1 text-xs font-semibold text-white"
                   >
                     <CheckCircle2 className="w-3 h-3" /> Done
                   </button>

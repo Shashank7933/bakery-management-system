@@ -146,7 +146,7 @@ export function CashClosingTab({ sales, canManageSales, onNotice, onError }: Cas
             </p>
           </div>
           {existingForDate && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
               <CheckCircle2 className="w-3 h-3" /> Closed
             </span>
           )}

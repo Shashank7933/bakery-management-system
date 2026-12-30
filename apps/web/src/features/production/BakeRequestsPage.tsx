@@ -96,7 +96,7 @@ export function BakeRequestsPage() {
       approved: `Approved ${name} (${req.quantity_requested} pcs) — sent to Kitchen queue.`,
       rejected: `Rejected bake request for ${name}.`,
       baking: `Started baking ${name}.`,
-      done: `Marked ${name} as completed!`,
+      done: `Marked ${name} as completed`,
       cancelled: `Cancelled request for ${name}.`,
       pending_gm: `Updated ${name}.`,
     };
@@ -134,7 +134,7 @@ export function BakeRequestsPage() {
             <span className="px-2 py-0.5 rounded-full bg-bakery-100 text-bakery-900 text-xs font-semibold">
               {req.quantity_requested} pcs
             </span>
-            <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${meta.style}`}>
+            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${meta.style}`}>
               {meta.label}
             </span>
           </div>

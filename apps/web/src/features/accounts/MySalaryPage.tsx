@@ -58,7 +58,7 @@ export function MySalaryPage() {
     <div className="space-y-6 pb-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
+          <p className="text-xs font-mediumr text-stone-400">
             Read-Only Payslips{profile?.full_name ? ` · ${profile.full_name}` : ''}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-stone-900 mt-0.5 inline-flex items-center gap-2">
@@ -102,10 +102,10 @@ export function MySalaryPage() {
           <div className="bg-white border border-stone-200/80 rounded-2xl p-5">
             <p className="text-xs text-stone-400">Delivery Status</p>
             <p className={`text-lg font-semibold mt-2 ${latest.status === 'paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
-              {latest.status === 'paid' ? 'Delivered ✓' : latest.status === 'partial' ? 'Partial' : 'Pending'}
+              {latest.status === 'paid' ? 'Delivered' : latest.status === 'partial' ? 'Partial' : 'Pending'}
             </p>
             {latest.paid_on && (
-              <p className="text-[11px] text-stone-400 mt-1">{formatShortDate(latest.paid_on)} · {methodLabel(latest.payment_method)}</p>
+              <p className="text-xs text-stone-400 mt-1">{formatShortDate(latest.paid_on)} · {methodLabel(latest.payment_method)}</p>
             )}
           </div>
         </div>
@@ -150,15 +150,15 @@ export function MySalaryPage() {
                       <td className="px-6 py-3">
                         {isPaid ? (
                           <div className="space-y-0.5">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
                               <Check className="w-3 h-3" /> Delivered
                             </span>
-                            <p className="text-[10px] text-stone-500">
+                            <p className="text-xs text-stone-500">
                               {formatShortDate(r.paid_on)} · {methodLabel(r.payment_method)}
                             </p>
                           </div>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 capitalize">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 capitalize">
                             {r.status}
                           </span>
                         )}

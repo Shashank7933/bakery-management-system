@@ -31,7 +31,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
-import { canAccessRoute, ROLE_META, type AppRouteKey, type UserRole } from '@bakery/shared';
+import { canAccessRoute, ROLE_META, type AppRouteKey } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
 
 interface NavItem {
@@ -73,25 +73,11 @@ const navItems: NavItem[] = [
 ];
 
 const NAV_GROUPS: { id: 'sales' | 'kitchen' | 'finance' | 'quality'; label: string }[] = [
-  { id: 'sales', label: 'Sales & Delivery' },
-  { id: 'kitchen', label: 'Kitchen & Pantry' },
-  { id: 'finance', label: 'Finance & Supply' },
-  { id: 'quality', label: 'Quality & Admin' },
+  { id: 'sales', label: 'Sales & delivery' },
+  { id: 'kitchen', label: 'Kitchen & pantry' },
+  { id: 'finance', label: 'Finance & supply' },
+  { id: 'quality', label: 'Quality & admin' },
 ];
-
-const roleBadgeStyles: Record<UserRole, string> = {
-  owner: 'bg-amber-100 text-amber-900',
-  admin: 'bg-slate-200 text-slate-900',
-  general_manager: 'bg-indigo-100 text-indigo-900',
-  counter_manager: 'bg-sky-100 text-sky-900',
-  kitchen_manager: 'bg-orange-100 text-orange-900',
-  pantry_manager: 'bg-bakery-100 text-bakery-900',
-  quality_manager: 'bg-teal-100 text-teal-900',
-  accounts_manager: 'bg-emerald-100 text-emerald-900',
-  delivery_manager: 'bg-violet-100 text-violet-900',
-  staff: 'bg-lime-100 text-lime-900',
-  manager: 'bg-sky-100 text-sky-900',
-};
 
 export function AppLayout() {
   const { profile, user, role, signOut } = useAuth();
@@ -118,96 +104,100 @@ export function AppLayout() {
         to={to}
         end={to === '/'}
         className={({ isActive }) =>
-          `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+          `h-9 flex items-center gap-2.5 px-3 rounded-lg text-[14px] leading-5 transition-colors ${
             isActive
-              ? 'bg-bakery-100 text-bakery-900'
-              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+              ? 'bg-accent-soft text-accent font-medium border border-accent/15'
+              : 'text-ink-secondary hover:bg-raised hover:text-ink font-normal border border-transparent'
           }`
         }
       >
-        <Icon className="w-4 h-4 shrink-0" />
+        <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
         <span className="truncate">{displayLabel}</span>
       </NavLink>
     );
   }
 
   return (
-    <div className="h-screen overflow-hidden flex bg-stone-50 text-stone-900 print:h-auto print:overflow-visible print:block print:bg-white">
-      <aside className="w-60 h-full shrink-0 border-r border-stone-200 bg-white flex flex-col print:hidden">
-        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-stone-200">
-          <div className="w-8 h-8 rounded-lg bg-bakery-600 text-white flex items-center justify-center">
-            <Croissant className="w-5 h-5" />
+    <div className="h-screen overflow-hidden flex bg-canvas text-ink print:h-auto print:overflow-visible print:block print:bg-white">
+      <aside className="w-[248px] h-full shrink-0 border-r border-line bg-sidebar flex flex-col print:hidden">
+        {/* Flat product mark + wordmark */}
+        <div className="h-16 px-4 flex items-center gap-2.5 border-b border-line shrink-0">
+          <div className="w-7 h-7 rounded-md bg-accent text-white flex items-center justify-center shrink-0">
+            <Croissant className="w-[18px] h-[18px]" strokeWidth={1.5} />
           </div>
-          <div>
-            <p className="font-semibold text-sm leading-tight text-stone-900">Bakery Manager</p>
-            <p className="text-xs text-stone-500">Product &amp; Pantry</p>
+          <div className="min-w-0">
+            <p className="text-[15px] font-medium leading-tight text-ink truncate">Bakery Manager</p>
+            <p className="text-xs text-ink-muted leading-tight mt-0.5 truncate">Daily ledger</p>
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 overflow-y-auto">
           {!useGroupedNav ? (
-            visibleItems.map(renderNavLink)
+            <div className="space-y-0.5">{visibleItems.map(renderNavLink)}</div>
           ) : (
-            <>
-              {visibleItems.filter((item) => item.group === 'top').map(renderNavLink)}
-              <div className="pt-2 space-y-1">
-                {NAV_GROUPS.map((grp) => {
-                  const groupItems = visibleItems.filter((item) => item.group === grp.id);
-                  if (groupItems.length === 0) return null;
-                  const hasActive = groupItems.some((item) => location.pathname === item.to);
-                  const isOpen = hasActive || Boolean(openGroups[grp.id]);
-                  return (
-                    <div key={grp.id} className="pt-1">
-                      <button
-                        type="button"
-                        onClick={() => setOpenGroups((prev) => ({ ...prev, [grp.id]: !isOpen }))}
-                        className="w-full flex items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-stone-400 hover:text-stone-700 transition-colors"
-                      >
-                        <span>{grp.label}</span>
-                        {isOpen ? (
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                      {isOpen && <div className="space-y-0.5 mt-0.5">{groupItems.map(renderNavLink)}</div>}
-                    </div>
-                  );
-                })}
+            <div>
+              <div className="space-y-0.5">
+                {visibleItems.filter((item) => item.group === 'top').map(renderNavLink)}
               </div>
-            </>
+              {NAV_GROUPS.map((grp) => {
+                const groupItems = visibleItems.filter((item) => item.group === grp.id);
+                if (groupItems.length === 0) return null;
+                const hasActive = groupItems.some((item) => location.pathname === item.to);
+                const isOpen = hasActive || Boolean(openGroups[grp.id]);
+                return (
+                  <div key={grp.id} className="mt-5">
+                    <button
+                      type="button"
+                      onClick={() => setOpenGroups((prev) => ({ ...prev, [grp.id]: !isOpen }))}
+                      className="w-full h-7 flex items-center justify-between px-3 text-xs font-medium text-ink-muted hover:text-ink transition-colors"
+                    >
+                      <span>{grp.label}</span>
+                      {isOpen ? (
+                        <ChevronDown className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                      ) : (
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                      )}
+                    </button>
+                    {isOpen && (
+                      <div className="space-y-0.5 mt-1">{groupItems.map(renderNavLink)}</div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
         </nav>
 
-        <div className="p-3 border-t border-stone-200 space-y-3">
-          <div className="px-1">
+        <div className="p-4 border-t border-line space-y-3 shrink-0">
+          <div className="space-y-0.5 min-w-0">
+            <p className="text-[13px] font-medium text-ink truncate">
+              {profile?.full_name || user?.email || 'Signed in'}
+            </p>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-stone-900 truncate">
-                {profile?.full_name || user?.email || 'Signed in'}
-              </p>
+              {user?.email && (
+                <p className="text-xs text-ink-muted truncate">{user.email}</p>
+              )}
               {role && (
-                <span className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium ${roleBadgeStyles[role]}`}>
+                <span className="ticket-chip shrink-0">
                   {ROLE_META[role].shortLabel}
                 </span>
               )}
             </div>
-            {profile?.full_name && user?.email && (
-              <p className="text-[11px] text-stone-500 truncate mt-0.5">{user.email}</p>
-            )}
           </div>
           <button
             type="button"
             onClick={signOut}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 text-xs font-medium py-1.5 transition-colors"
+            className="w-full h-8 inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface hover:bg-raised text-ink-secondary hover:text-ink text-[13px] font-medium transition-colors active:scale-[0.98]"
           >
-            <LogOut className="w-3.5 h-3.5" /> Sign out
+            <LogOut className="w-4 h-4" strokeWidth={1.5} />
+            Sign out
           </button>
         </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full">
         <main className="flex-1 overflow-y-auto min-h-0">
-          <div className="p-6 max-w-6xl w-full h-full mx-auto">
+          <div className="p-6 lg:p-8 max-w-[1440px] w-full h-full mx-auto">
             <Outlet />
           </div>
         </main>

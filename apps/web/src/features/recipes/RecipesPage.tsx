@@ -376,7 +376,7 @@ export function RecipesPage() {
   function categoryBadge(cat: ProductCategory) {
     return (
       <span
-        className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium capitalize whitespace-nowrap ${
+        className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium capitalize whitespace-nowrap ${
           cat === 'bread' ? 'bg-bakery-100 text-bakery-900' : 'bg-violet-100 text-violet-900'
         }`}
       >
@@ -520,11 +520,11 @@ export function RecipesPage() {
                       </p>
                     </div>
                     {ready ? (
-                      <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
+                      <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
                         <CheckCircle2 className="w-3 h-3" /> Ready
                       </span>
                     ) : (
-                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
                         {missing} missing
                       </span>
                     )}
@@ -549,11 +549,11 @@ export function RecipesPage() {
                   <div className="flex items-center gap-2">
                     {categoryBadge(selectedProduct.category)}
                     {draftReady ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
                         <CheckCircle2 className="w-3 h-3" /> Ready for auto-deduction
                       </span>
                     ) : (
-                      <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">
+                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
                         {draftMissingCount} qty missing
                       </span>
                     )}
@@ -606,7 +606,7 @@ export function RecipesPage() {
                   </p>
                 ) : (
                   <table className="w-full text-sm text-left">
-                    <thead className="text-xs uppercase tracking-wide text-stone-500 border-b border-stone-200">
+                    <thead className="text-xs text-stone-500 border-b border-stone-200">
                       <tr>
                         <th className="pb-2.5 pr-3 font-medium">Ingredient</th>
                         <th className="pb-2.5 px-3 font-medium w-44">Qty per batch</th>
@@ -622,7 +622,7 @@ export function RecipesPage() {
                             <td className="py-2.5 pr-3">
                               <span className="font-medium text-stone-900">{row.name}</span>
                               {!row.track_stock && (
-                                <span className="ml-2 text-[11px] text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded">
+                                <span className="ml-2 text-xs text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded">
                                   untracked
                                 </span>
                               )}

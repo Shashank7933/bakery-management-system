@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bakery-50: #fdf8f3;
-  --color-bakery-100: #faeee0;
-  --color-bakery-200: #f3d9bc;
-  --color-bakery-500: #c97a2b;
-  --color-bakery-600: #ad611e;
-  --color-bakery-700: #8c4a18;
+  /* Fonts */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Graphite-warm neutral ramp */
+  --color-canvas: #f8f7f4;
+  --color-sidebar: #f2f0ec;
+  --color-surface: #ffffff;
+  --color-raised: #efece6;
+  --color-line: rgba(28, 25, 22, 0.08);
+  --color-line-strong: rgba(28, 25, 22, 0.14);
+  --color-ink: #1c1916;
+  --color-ink-secondary: #575148;
+  --color-ink-muted: #6e675c;
+
+  /* Legacy stone-* ramp aligned to the warm-graphite neutrals for app-wide harmony */
+  --color-stone-50: #f8f7f4;
+  --color-stone-100: #f2f0ec;
+  --color-stone-200: #e7e4de;
+  --color-stone-300: #d8d4cc;
+  --color-stone-400: #8c8478;
+  --color-stone-500: #6e675c;
+  --color-stone-600: #575148;
+  --color-stone-700: #443f38;
+  --color-stone-800: #2c2823;
+  --color-stone-900: #1c1916;
+  --color-stone-950: #141210;
+
+  /* Single brand accent: crust-amber (darkened for >= 5.2:1 contrast with white text) */
+  --color-accent: #9a5114;
+  --color-accent-hover: #814210;
+  --color-accent-soft: #fbf3e8;
+
+  /* Legacy bakery-* aliases remapped onto the single restrained accent scale */
+  --color-bakery-50: #fbf3e8;
+  --color-bakery-100: #f6e7d3;
+  --color-bakery-200: #e9caa5;
+  --color-bakery-300: #d8a773;
+  --color-bakery-400: #bd7c3b;
+  --color-bakery-500: #9a5114;
+  --color-bakery-600: #9a5114;
+  --color-bakery-700: #814210;
+  --color-bakery-800: #69350d;
   --color-bakery-900: #4a260e;
+  --color-bakery-950: #331908;
+
+  /* Muted semantic tones — data only, never chrome */
+  --color-positive: #15803d;
+  --color-positive-soft: #f0f9f2;
+  --color-warning: #b45309;
+  --color-warning-soft: #fcf5ea;
+  --color-negative: #b91c1c;
+  --color-negative-soft: #fdf2f2;
+
+  /* Light-theme neutral depth */
+  --shadow-card: 0 1px 2px rgba(28, 25, 22, 0.04);
+  --shadow-modal: 0 8px 24px rgba(28, 25, 22, 0.08);
+
+  /* Single motion curve */
+  --ease-ledger: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  table td,
+  table th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-timing-function: var(--ease-ledger);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(154, 81, 20, 0.12);
+  }
+}
+
+/* Signature stamped ticket chip */
+.ticket-chip {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--color-raised);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@page thermal-receipt {
+  size: 80mm auto;
+  margin: 4mm;
 }
 
 @media print {
-  @page {
-    size: 80mm auto;
-    margin: 4mm;
+  body {
+    background: #fff !important;
+    color: #000 !important;
   }
 
-  body * {
+  body:has(#thermal-receipt-print) * {
     visibility: hidden;
   }
 
@@ -30,6 +143,7 @@ body {
   }
 
   #thermal-receipt-print {
+    page: thermal-receipt;
     position: fixed;
     left: 0;
     top: 0;
@@ -40,6 +154,7 @@ body {
     margin: 0;
     box-shadow: none !important;
     border: none !important;
+    font-family: var(--font-mono);
     font-size: 11px;
     line-height: 1.4;
   }

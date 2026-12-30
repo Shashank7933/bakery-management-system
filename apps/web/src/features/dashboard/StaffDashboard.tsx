@@ -9,6 +9,15 @@ import {
   type ProductCategory,
   type SalaryRecord,
 } from '@bakery/shared';
+import {
+  btnIcon,
+  btnPrimary,
+  btnSecondary,
+  LedgerCard,
+  PageHeader,
+  StatTile,
+  TicketChip,
+} from '@/components/ui/Ledger';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
 
@@ -30,11 +39,11 @@ function isToday(iso: string): boolean {
 }
 
 function formatINR(value: number): string {
-  return `₹${Number(value).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  return `₹${Math.round(Number(value)).toLocaleString('en-IN')}`;
 }
 
 export function StaffDashboard() {
-  const { profile, user } = useAuth();
+  const { user } = useAuth();
   const dateLabel = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -106,179 +115,146 @@ export function StaffDashboard() {
   }, [production, pantry, latestSalary]);
 
   return (
-    <div className="space-y-8 py-2">
-      {/* Minimal Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-stone-400">{dateLabel}</p>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-500">
-              Read-Only
-            </span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-stone-900 mt-1">
-            {profile?.full_name ? `Hi, ${profile.full_name.replace(/^Demo\s+/i, '')}` : 'Floor Overview'}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            to="/recipes"
-            className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            Recipes <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
-          <Link
-            to="/bake-requests"
-            className="inline-flex items-center gap-1 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            Bake Requests
-          </Link>
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            title="Refresh"
-            className="rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-500 p-2 transition-colors"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        meta={
+          <>
+            <span>Floor schedule · {dateLabel}</span>
+            <TicketChip code="Read-only" />
+          </>
+        }
+        title="Daily bake view"
+        actions={
+          <>
+            <Link to="/recipes" className={btnSecondary}>Recipes</Link>
+            <Link to="/bake-requests" className={btnPrimary}>Bake requests</Link>
+            <button type="button" onClick={loadData} disabled={loading} title="Refresh" className={btnIcon}>
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+            </button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs text-red-800 inline-flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" /> {error}
+        <div className="bg-negative-soft border border-negative/20 rounded-lg px-4 py-2.5 text-sm text-negative inline-flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} /> {error}
         </div>
       )}
 
-      {/* 4 Calm Minimal KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link to="/bake-requests" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Approved Bake Queue</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${requests.length > 0 ? 'text-sky-700' : 'text-stone-900'}`}>
-            {requests.length}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">Requests from management</p>
-        </Link>
-
-        <Link to="/production" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Baked Today</p>
-          <p className="text-2xl font-semibold tracking-tight text-stone-900 mt-2">{metrics.todayBatches}</p>
-          <p className="text-[11px] text-stone-400 mt-1.5">batch{metrics.todayBatches === 1 ? '' : 'es'} logged</p>
-        </Link>
-
-        <Link to="/pantry" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Low / Expiring</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${metrics.lowCount + metrics.expCount > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
-            {metrics.lowCount + metrics.expCount}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {metrics.lowCount} low · {metrics.expCount} expiring
-          </p>
-        </Link>
-
-        <Link to="/my-salary" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">My Salary</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${latestSalary?.status === 'paid' ? 'text-emerald-700' : 'text-stone-900'}`}>
-            {latestSalary ? formatINR(metrics.salaryNet) : '—'}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {latestSalary
-              ? latestSalary.status === 'paid'
-                ? `${latestSalary.pay_month} · Delivered ✓`
-                : `${latestSalary.pay_month} · ${latestSalary.status}`
-              : 'No record yet'}
-          </p>
-        </Link>
+        <StatTile
+          label="Approved bake queue"
+          value={requests.length}
+          meta="Requests from management"
+          tone={requests.length > 0 ? 'accent' : 'neutral'}
+          to="/bake-requests"
+        />
+        <StatTile
+          label="Baked today"
+          value={metrics.todayBatches}
+          meta={`batch${metrics.todayBatches === 1 ? '' : 'es'} logged`}
+          to="/production"
+        />
+        <StatTile
+          label="Low or expiring"
+          value={metrics.lowCount + metrics.expCount}
+          meta={`${metrics.lowCount} low · ${metrics.expCount} expiring`}
+          tone={metrics.lowCount + metrics.expCount > 0 ? 'warning' : 'positive'}
+          to="/pantry"
+        />
+        <StatTile
+          label="My salary"
+          value={latestSalary ? formatINR(metrics.salaryNet) : '—'}
+          meta={
+            latestSalary
+              ? `${latestSalary.pay_month} · ${latestSalary.status === 'paid' ? 'Delivered' : latestSalary.status}`
+              : 'No record yet'
+          }
+          tone={latestSalary?.status === 'paid' ? 'positive' : 'neutral'}
+          to="/my-salary"
+        />
       </div>
 
-      {/* 3 Spacious Minimal Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* 1. Incoming Bake Requests (View-only) */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-stone-900">Incoming Bake Requests</h2>
-              <Link to="/bake-requests" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                All <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            {requests.length === 0 ? (
-              <p className="text-sm text-stone-400">No GM-approved baking requests right now.</p>
-            ) : (
-              <div className="space-y-3">
-                {requests.slice(0, 5).map((r) => (
-                  <div key={r.id} className="flex items-center justify-between gap-2 text-xs">
-                    <div className="min-w-0">
-                      <p className="font-medium text-stone-900 truncate">{r.products?.name ?? `Product #${r.product_id}`}</p>
-                      <p className="text-[11px] text-stone-400">{r.quantity_requested} pcs</p>
-                    </div>
-                    <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.status === 'baking' ? 'bg-orange-50 text-orange-700' : 'bg-sky-50 text-sky-700'}`}>
-                      {r.status === 'baking' ? 'Baking' : 'Approved'}
-                    </span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <LedgerCard
+          title="Incoming bake requests"
+          actionLabel="View all"
+          actionTo="/bake-requests"
+          footer={<p className="text-xs text-ink-muted">Read-only queue approved by the General Manager</p>}
+        >
+          {requests.length === 0 ? (
+            <p className="text-sm text-ink-muted">No approved baking requests right now</p>
+          ) : (
+            <div className="divide-y divide-line">
+              {requests.slice(0, 5).map((r) => (
+                <div key={r.id} className="py-2.5 flex items-center justify-between gap-2 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-medium text-ink truncate">{r.products?.name ?? `Product #${r.product_id}`}</p>
+                    <p className="text-xs font-mono tabular-nums text-ink-muted">{r.quantity_requested} pcs</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="pt-4 border-t border-stone-100 text-[11px] text-stone-400">
-            View-only queue approved by General Manager
-          </div>
-        </section>
-
-        {/* 2. Recent Production (Read-only) */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-stone-900">Recent Baking</h2>
-              <Link to="/production" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                Log <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+                  <TicketChip
+                    code={r.status === 'baking' ? 'Baking' : 'Approved'}
+                    tone={r.status === 'baking' ? 'warning' : 'accent'}
+                    showDot
+                  />
+                </div>
+              ))}
             </div>
-            {production.length === 0 ? (
-              <p className="text-sm text-stone-400">No batches recorded yet.</p>
-            ) : (
-              <div className="space-y-3 text-xs">
-                {production.slice(0, 5).map((p) => (
-                  <div key={p.id} className="flex items-center justify-between">
-                    <span className="text-stone-800 font-medium truncate pr-2">{p.products?.name ?? 'Product'}</span>
-                    <span className="text-stone-500 whitespace-nowrap">{p.batches_made} batch{Number(p.batches_made) === 1 ? '' : 'es'}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="pt-4 border-t border-stone-100 flex justify-between text-xs text-stone-400">
-            <span>Today</span>
-            <span className="font-medium text-stone-700">{metrics.todayBatches} batches</span>
-          </div>
-        </section>
+          )}
+        </LedgerCard>
 
-        {/* 3. Quick Floor Views */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-2.5 text-xs">
-            <h2 className="text-sm font-semibold text-stone-900 mb-3">Quick Views</h2>
-            <Link to="/pantry" className="flex items-center justify-between rounded-xl bg-stone-50 hover:bg-stone-100 px-3.5 py-2.5 text-stone-700 font-medium transition-colors">
-              <span>Pantry Stock (Read-Only)</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-            </Link>
-            <Link to="/recipes" className="flex items-center justify-between rounded-xl bg-stone-50 hover:bg-stone-100 px-3.5 py-2.5 text-stone-700 font-medium transition-colors">
-              <span>Master Recipes (Read-Only)</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-            </Link>
-            <Link to="/my-salary" className="flex items-center justify-between rounded-xl bg-stone-50 hover:bg-stone-100 px-3.5 py-2.5 text-stone-700 font-medium transition-colors">
-              <span>My Salary Status</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-            </Link>
-          </div>
+        <LedgerCard
+          title="Recent baking"
+          actionLabel="Production log"
+          actionTo="/production"
+          footer={
+            <div className="flex items-center justify-between text-xs text-ink-muted">
+              <span>Today</span>
+              <span className="font-mono tabular-nums text-ink">{metrics.todayBatches} batches</span>
+            </div>
+          }
+        >
+          {production.length === 0 ? (
+            <p className="text-sm text-ink-muted">No batches recorded yet</p>
+          ) : (
+            <div className="divide-y divide-line text-sm">
+              {production.slice(0, 5).map((p) => (
+                <div key={p.id} className="py-2.5 flex items-center justify-between">
+                  <span className="text-ink truncate pr-2">{p.products?.name ?? 'Product'}</span>
+                  <span className="font-mono text-[13px] tabular-nums text-ink-secondary whitespace-nowrap">
+                    {p.batches_made} batch{Number(p.batches_made) === 1 ? '' : 'es'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </LedgerCard>
 
-          <div className="pt-4 border-t border-stone-100">
-            <Link to="/complaints" className="block w-full text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              Raise Issue to GM
+        <LedgerCard
+          title="Floor references"
+          footer={
+            <Link to="/complaints" className={`${btnSecondary} w-full`}>
+              Raise issue to GM
             </Link>
+          }
+        >
+          <div className="space-y-2">
+            {[
+              { label: 'Pantry stock', to: '/pantry' },
+              { label: 'Master recipes', to: '/recipes' },
+              { label: 'My salary status', to: '/my-salary' },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="h-9 px-3 rounded-lg bg-raised/70 hover:bg-raised flex items-center justify-between text-[13px] font-medium text-ink transition-colors"
+              >
+                <span>{item.label}</span>
+                <ArrowUpRight className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
+              </Link>
+            ))}
           </div>
-        </section>
+        </LedgerCard>
       </div>
     </div>
   );

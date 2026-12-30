@@ -321,7 +321,7 @@ export function DeliveryMetricsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-stone-400">Delivery Analytics</p>
+          <p className="text-xs font-mediumr text-stone-400">Delivery Analytics</p>
           <h1 className="text-2xl font-semibold tracking-tight text-stone-900 mt-0.5 inline-flex items-center gap-2">
             <Gauge className="w-6 h-6 text-violet-600" />
             Delivery Performance Metrics
@@ -391,7 +391,7 @@ export function DeliveryMetricsPage() {
           <p className="text-2xl font-semibold tracking-tight text-emerald-700 mt-2">
             {summary.successRate !== null ? `${summary.successRate}%` : '—'}
           </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
+          <p className="text-xs text-stone-400 mt-1.5">
             {summary.deliveredCount} delivered · {summary.failedCount} failed
           </p>
         </div>
@@ -401,7 +401,7 @@ export function DeliveryMetricsPage() {
           <p className={`text-2xl font-semibold tracking-tight mt-2 ${summary.onTimeRate !== null && summary.onTimeRate < 85 ? 'text-amber-700' : 'text-stone-900'}`}>
             {summary.onTimeRate !== null ? `${summary.onTimeRate}%` : '—'}
           </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
+          <p className="text-xs text-stone-400 mt-1.5">
             {summary.onTimeTotal > 0
               ? `${summary.onTimeCount} / ${summary.onTimeTotal} within slot`
               : 'Measured on slot deadline'}
@@ -413,7 +413,7 @@ export function DeliveryMetricsPage() {
           <p className="text-2xl font-semibold tracking-tight text-violet-700 mt-2">
             {formatDuration(summary.avgFulfill)}
           </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
+          <p className="text-xs text-stone-400 mt-1.5">
             Transit {formatDuration(summary.avgTransit)} · Pack→Van {formatDuration(summary.avgPackToDispatch)}
           </p>
         </div>
@@ -423,7 +423,7 @@ export function DeliveryMetricsPage() {
           <p className="text-2xl font-semibold tracking-tight text-stone-900 mt-2">
             {formatINR(summary.deliveredValue)}
           </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
+          <p className="text-xs text-stone-400 mt-1.5">
             {summary.codHandoverPct !== null
               ? `COD handover ${summary.codHandoverPct}% (${formatINR(summary.codPending)} due)`
               : `${summary.totalOrders} total orders`}
@@ -516,12 +516,12 @@ export function DeliveryMetricsPage() {
             <div className="rounded-xl bg-stone-50 p-3">
               <p className="text-stone-400">Wholesale / B2B</p>
               <p className="font-semibold text-stone-900 mt-1">{byType.wholesale.count} orders</p>
-              <p className="text-[11px] text-stone-500">{formatINR(byType.wholesale.value)}</p>
+              <p className="text-xs text-stone-500">{formatINR(byType.wholesale.value)}</p>
             </div>
             <div className="rounded-xl bg-stone-50 p-3">
               <p className="text-stone-400">Home Delivery</p>
               <p className="font-semibold text-stone-900 mt-1">{byType.home.count} orders</p>
-              <p className="text-[11px] text-stone-500">{formatINR(byType.home.value)}</p>
+              <p className="text-xs text-stone-500">{formatINR(byType.home.value)}</p>
             </div>
           </div>
         </section>

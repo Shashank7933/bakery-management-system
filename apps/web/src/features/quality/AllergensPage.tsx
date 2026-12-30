@@ -183,11 +183,11 @@ export function AllergensPage() {
                       <td className="px-4 py-2.5 font-medium text-stone-900">{p.name}</td>
                       <td className="px-3 py-2.5">
                         {list.length === 0 ? (
-                          <span className="text-stone-400 italic">Not tagged yet</span>
+                          <span className="text-stone-400">Not tagged yet</span>
                         ) : (
                           <div className="flex flex-wrap gap-1">
                             {list.map((a) => (
-                              <span key={a} className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-medium text-[10px]">
+                              <span key={a} className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-medium text-xs">
                                 {a}
                               </span>
                             ))}
@@ -286,17 +286,17 @@ export function AllergensPage() {
 
               {/* Live Packaging Label Preview */}
               <div className="bg-white border-2 border-dashed border-stone-400 rounded-2xl p-4 space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Live FSSAI Packaging Label Preview</p>
-                <p className="text-lg font-bold text-stone-900">{selectedProduct.name}</p>
+                <p className="text-xs font-semiboldst text-stone-500">Live FSSAI Packaging Label Preview</p>
+                <p className="text-lg font-semibold text-stone-900">{selectedProduct.name}</p>
                 <div className="grid grid-cols-3 gap-2 text-xs border-y border-stone-200 py-2">
-                  <div><span className="text-stone-500 block text-[10px]">BATCH</span><strong>{labelBatch}</strong></div>
-                  <div><span className="text-stone-500 block text-[10px]">MFG DATE</span><strong>{mfgDate}</strong></div>
-                  <div><span className="text-stone-500 block text-[10px]">BEST BEFORE</span><strong>{bestBeforeDate}</strong></div>
+                  <div><span className="text-stone-500 block text-xs">BATCH</span><strong>{labelBatch}</strong></div>
+                  <div><span className="text-stone-500 block text-xs">MFG DATE</span><strong>{mfgDate}</strong></div>
+                  <div><span className="text-stone-500 block text-xs">BEST BEFORE</span><strong>{bestBeforeDate}</strong></div>
                 </div>
                 <p className="text-xs font-semibold text-amber-900">
                   CONTAINS: {draftAllergens.length > 0 ? draftAllergens.join(', ').toUpperCase() : 'NONE DECLARED'}
                 </p>
-                {draftStorage && <p className="text-[11px] text-stone-600">{draftStorage}</p>}
+                {draftStorage && <p className="text-xs text-stone-600">{draftStorage}</p>}
               </div>
             </>
           )}

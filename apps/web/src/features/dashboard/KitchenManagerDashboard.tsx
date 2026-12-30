@@ -21,7 +21,6 @@ import {
   type PantryRow,
   type ProductCategory,
 } from '@bakery/shared';
-import { useAuth } from '@/features/auth/AuthContext';
 import { WasteModal } from '@/features/pantry/PantryModals';
 import { supabase } from '@/lib/supabase';
 
@@ -56,7 +55,6 @@ function isToday(iso: string): boolean {
 }
 
 export function KitchenManagerDashboard() {
-  const { profile } = useAuth();
 
   const [requests, setRequests] = useState<KitchenRequestRow[]>([]);
   const [recentBakes, setRecentBakes] = useState<RecentBakeRow[]>([]);
@@ -171,7 +169,7 @@ export function KitchenManagerDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900">
-            Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}
+            Kitchen &amp; production
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
             Kitchen &amp; Production hub — active bake queue, batch tracking &amp; wastage logging.
@@ -326,7 +324,7 @@ export function KitchenManagerDashboard() {
                       {req.products?.name ?? `Product #${req.product_id}`}{' '}
                       <span className="text-bakery-700">· {req.quantity_requested} pcs</span>
                     </p>
-                    <p className="text-[11px] text-stone-500 mt-0.5 truncate">
+                    <p className="text-xs text-stone-500 mt-0.5 truncate">
                       {req.status === 'baking' ? 'Baking in progress' : 'Approved by GM'}
                       {req.note ? ` · ${req.note}` : ''}
                     </p>
@@ -414,7 +412,7 @@ export function KitchenManagerDashboard() {
             <div className="flex-1 overflow-y-auto divide-y divide-stone-100">
               {wasteLogs.length === 0 ? (
                 <div className="p-5 text-center text-xs text-stone-400">
-                  No wastage logged yet — clean kitchen!
+                  No wastage logged yet
                 </div>
               ) : (
                 wasteLogs.slice(0, 6).map((w) => {

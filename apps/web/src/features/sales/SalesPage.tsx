@@ -374,7 +374,7 @@ export function SalesPage() {
               >
                 Billing / POS
                 {parkedBills.length > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
                     {parkedBills.length}
                   </span>
                 )}
@@ -481,7 +481,7 @@ export function SalesPage() {
 
             {parkedBills.length > 0 && (
               <div className="shrink-0 flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                <span className="text-[11px] font-semibold text-amber-900 uppercase">Parked:</span>
+                <span className="text-xs font-semibold text-amber-900 uppercase">Parked:</span>
                 {parkedBills.map((pb) => (
                   <div
                     key={pb.id}
@@ -530,7 +530,7 @@ export function SalesPage() {
                         key={p.product_id}
                         type="button"
                         onClick={() => addToCart(p)}
-                        className={`text-left rounded-2xl border p-3 flex flex-col justify-between gap-2 transition-all active:scale-[0.98] ${
+                        className={`text-left rounded-2xl border p-3 flex flex-col justify-between gap-2 transition-colors active:scale-[0.98] ${
                           inCart > 0
                             ? 'bg-bakery-50 border-bakery-500 ring-2 ring-bakery-500/20'
                             : 'bg-white border-stone-200 hover:border-bakery-400'
@@ -547,7 +547,7 @@ export function SalesPage() {
                             <Icon className="w-4 h-4" />
                           </div>
                           {inCart > 0 && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-bakery-600 text-white">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-bakery-600 text-white">
                               ×{inCart}
                             </span>
                           )}
@@ -557,7 +557,7 @@ export function SalesPage() {
                           {p.name}
                         </p>
 
-                        <div className="flex items-center justify-between pt-1.5 border-t border-stone-100 text-[11px]">
+                        <div className="flex items-center justify-between pt-1.5 border-t border-stone-100 text-xs">
                           <span className="font-semibold text-stone-900">
                             {p.selling_price !== null ? formatINR(Number(p.selling_price)) : '—'}
                           </span>
@@ -658,7 +658,7 @@ export function SalesPage() {
                         <p className="font-semibold text-sm text-emerald-900">
                           Bill #{lastReceipt.id} Completed
                         </p>
-                        <p className="text-[11px] text-emerald-700">
+                        <p className="text-xs text-emerald-700">
                           Paid via {lastReceipt.payment_method.toUpperCase()}
                           {lastReceipt.payment_method === 'cash' &&
                             lastReceipt.amount_received != null &&
@@ -716,7 +716,7 @@ export function SalesPage() {
               ) : (
                 <>
                   {overDisplayItems.length > 0 && (
-                    <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-[11px] text-amber-900">
+                    <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-900">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600" />
                       <span>
                         Exceeds logged display stock:{' '}
@@ -736,7 +736,7 @@ export function SalesPage() {
                           <p className="font-medium text-sm text-stone-900 truncate">
                             {line.product.name}
                           </p>
-                          <p className="text-[11px] text-stone-500">
+                          <p className="text-xs text-stone-500">
                             {formatINR(Number(line.product.selling_price ?? 0))} each
                           </p>
                         </div>
@@ -774,14 +774,14 @@ export function SalesPage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(line.product.product_id, 5)}
-                            className="px-1.5 h-7 rounded-lg border border-stone-200 bg-white text-[10px] font-semibold text-stone-600 hover:bg-stone-100"
+                            className="px-1.5 h-7 rounded-lg border border-stone-200 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-100"
                           >
                             +5
                           </button>
                           <button
                             type="button"
                             onClick={() => updateCartQty(line.product.product_id, 10)}
-                            className="px-1.5 h-7 rounded-lg border border-stone-200 bg-white text-[10px] font-semibold text-stone-600 hover:bg-stone-100"
+                            className="px-1.5 h-7 rounded-lg border border-stone-200 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-100"
                           >
                             +10
                           </button>
@@ -818,7 +818,7 @@ export function SalesPage() {
                 <div className="flex items-center justify-between gap-2 text-xs text-stone-600">
                   <div className="flex items-center gap-1.5">
                     <span>Discount</span>
-                    <div className="inline-flex rounded border border-stone-300 bg-white overflow-hidden text-[10px] font-semibold">
+                    <div className="inline-flex rounded border border-stone-300 bg-white overflow-hidden text-xs font-semibold">
                       <button
                         type="button"
                         onClick={() => setDiscountMode('amount')}
@@ -844,7 +844,7 @@ export function SalesPage() {
                         setDiscountMode('percent');
                         setDiscountValue('5');
                       }}
-                      className="px-1.5 py-0.5 rounded bg-white border border-stone-200 text-[10px] text-stone-600 hover:bg-stone-100"
+                      className="px-1.5 py-0.5 rounded bg-white border border-stone-200 text-xs text-stone-600 hover:bg-stone-100"
                     >
                       5%
                     </button>
@@ -854,7 +854,7 @@ export function SalesPage() {
                         setDiscountMode('percent');
                         setDiscountValue('10');
                       }}
-                      className="px-1.5 py-0.5 rounded bg-white border border-stone-200 text-[10px] text-stone-600 hover:bg-stone-100"
+                      className="px-1.5 py-0.5 rounded bg-white border border-stone-200 text-xs text-stone-600 hover:bg-stone-100"
                     >
                       10%
                     </button>
@@ -876,7 +876,7 @@ export function SalesPage() {
                     value={discountReason}
                     onChange={(e) => setDiscountReason(e.target.value)}
                     placeholder="Discount reason (optional, e.g. Regular customer)"
-                    className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] focus:outline-none focus:ring-2 focus:ring-bakery-500"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-bakery-500"
                   />
                 )}
               </div>
@@ -921,7 +921,7 @@ export function SalesPage() {
                     <button
                       type="button"
                       onClick={() => setCashReceived(String(cartTotal))}
-                      className="px-2 py-0.5 rounded bg-white border border-stone-300 text-[10px] font-semibold text-stone-700 hover:bg-stone-100"
+                      className="px-2 py-0.5 rounded bg-white border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100"
                     >
                       Exact
                     </button>
@@ -930,7 +930,7 @@ export function SalesPage() {
                         key={n}
                         type="button"
                         onClick={() => setCashReceived(String(n))}
-                        className="px-2 py-0.5 rounded bg-white border border-stone-300 text-[10px] font-semibold text-stone-700 hover:bg-stone-100"
+                        className="px-2 py-0.5 rounded bg-white border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100"
                       >
                         ₹{n}
                       </button>

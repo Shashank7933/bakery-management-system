@@ -551,7 +551,7 @@ export function ReportsPage() {
 
       {/* Print Header */}
       <div className="hidden print:block border-b border-stone-300 pb-2">
-        <h1 className="text-xl font-bold">Bakery Management — Report ({bounds.unbounded ? 'All Time' : `${bounds.start} to ${bounds.end}`})</h1>
+        <h1 className="text-xl font-semibold">Bakery Management — Report ({bounds.unbounded ? 'All Time' : `${bounds.start} to ${bounds.end}`})</h1>
       </div>
 
       {error && (
@@ -583,26 +583,26 @@ export function ReportsPage() {
             <div className="bg-white border border-stone-200 rounded-xl p-4">
               <p className="text-xs text-stone-500">Sales Revenue</p>
               <p className="text-2xl font-semibold text-emerald-700 mt-1">{formatINR(pnl?.revenue ?? 0)}</p>
-              <p className="text-[11px] text-stone-500 mt-0.5">{pnl?.bills ?? 0} bills · {formatINR(pnl?.voided_total ?? 0)} voided</p>
+              <p className="text-xs text-stone-500 mt-0.5">{pnl?.bills ?? 0} bills · {formatINR(pnl?.voided_total ?? 0)} voided</p>
             </div>
             <div className="bg-white border border-stone-200 rounded-xl p-4">
               <p className="text-xs text-stone-500">Purchases + Expenses</p>
               <p className="text-2xl font-semibold text-stone-900 mt-1">{formatINR((pnl?.purchases ?? 0) + (pnl?.expenses ?? 0))}</p>
-              <p className="text-[11px] text-stone-500 mt-0.5">
+              <p className="text-xs text-stone-500 mt-0.5">
                 Buy {formatINR(pnl?.purchases ?? 0)} · Exp {formatINR(pnl?.expenses ?? 0)}
               </p>
             </div>
             <div className="bg-white border border-stone-200 rounded-xl p-4">
               <p className="text-xs text-stone-500">Salaries &amp; Advances</p>
               <p className="text-2xl font-semibold text-stone-900 mt-1">{formatINR(pnl?.salaries ?? 0)}</p>
-              <p className="text-[11px] text-stone-500 mt-0.5">Supplier paid: {formatINR(pnl?.supplier_payments ?? 0)}</p>
+              <p className="text-xs text-stone-500 mt-0.5">Supplier paid: {formatINR(pnl?.supplier_payments ?? 0)}</p>
             </div>
             <div className="bg-white border border-stone-200 rounded-xl p-4">
               <p className="text-xs text-stone-500">Est. Net Profit</p>
               <p className={`text-2xl font-semibold mt-1 ${(pnl?.net_profit ?? 0) >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                 {formatINR(pnl?.net_profit ?? 0)}
               </p>
-              <p className="text-[11px] text-red-600 mt-0.5">Waste lost: {formatINR(prodStats.wasteCost)}</p>
+              <p className="text-xs text-red-600 mt-0.5">Waste lost: {formatINR(prodStats.wasteCost)}</p>
             </div>
           </div>
 
@@ -619,7 +619,7 @@ export function ReportsPage() {
               <div className="py-2.5 flex justify-between"><span className="text-stone-600">Less: Ingredient Purchases</span><span className="text-red-700">−{formatINR(pnl?.purchases ?? 0)}</span></div>
               <div className="py-2.5 flex justify-between"><span className="text-stone-600">Less: Approved Operating Expenses</span><span className="text-red-700">−{formatINR(pnl?.expenses ?? 0)}</span></div>
               <div className="py-2.5 flex justify-between"><span className="text-stone-600">Less: Salaries &amp; Advances</span><span className="text-red-700">−{formatINR(pnl?.salaries ?? 0)}</span></div>
-              <div className="pt-3 flex justify-between text-base font-bold">
+              <div className="pt-3 flex justify-between text-base font-semibold">
                 <span>Estimated Net Profit</span>
                 <span className={(pnl?.net_profit ?? 0) >= 0 ? 'text-emerald-700' : 'text-red-700'}>{formatINR(pnl?.net_profit ?? 0)}</span>
               </div>
@@ -691,8 +691,8 @@ export function ReportsPage() {
                 ) : (
                   salesStats.counterRows.map((c) => (
                     <div key={c.name} className="px-4 py-3 flex items-center justify-between">
-                      <div><p className="font-semibold text-stone-900">{c.name}</p><p className="text-[11px] text-stone-500">{c.bills} bills · {c.pieces} pcs</p></div>
-                      <span className="font-bold text-emerald-700">{formatINR(c.revenue)}</span>
+                      <div><p className="font-semibold text-stone-900">{c.name}</p><p className="text-xs text-stone-500">{c.bills} bills · {c.pieces} pcs</p></div>
+                      <span className="font-semibold text-emerald-700">{formatINR(c.revenue)}</span>
                     </div>
                   ))
                 )}
@@ -788,7 +788,7 @@ export function ReportsPage() {
                     const pct = expStats.approvedTotal > 0 ? Math.round((d.amount / expStats.approvedTotal) * 100) : 0;
                     return (
                       <div key={d.dept} className="px-5 py-3 space-y-1">
-                        <div className="flex justify-between"><span className="font-semibold text-stone-900">{d.dept}</span><span className="font-bold text-stone-900">{formatINR(d.amount)} <span className="font-normal text-stone-400">({pct}%)</span></span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-stone-900">{d.dept}</span><span className="font-semibold text-stone-900">{formatINR(d.amount)} <span className="font-normal text-stone-400">({pct}%)</span></span></div>
                         <div className="h-1.5 rounded-full bg-stone-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} /></div>
                       </div>
                     );
@@ -807,7 +807,7 @@ export function ReportsPage() {
                     const pct = expStats.approvedTotal > 0 ? Math.round((c.amount / expStats.approvedTotal) * 100) : 0;
                     return (
                       <div key={c.cat} className="px-5 py-3 space-y-1">
-                        <div className="flex justify-between"><span className="font-medium text-stone-900">{c.label}</span><span className="font-bold text-stone-900">{formatINR(c.amount)} <span className="font-normal text-stone-400">({pct}%)</span></span></div>
+                        <div className="flex justify-between"><span className="font-medium text-stone-900">{c.label}</span><span className="font-semibold text-stone-900">{formatINR(c.amount)} <span className="font-normal text-stone-400">({pct}%)</span></span></div>
                         <div className="h-1.5 rounded-full bg-stone-100 overflow-hidden"><div className="h-full bg-sky-500 rounded-full" style={{ width: `${pct}%` }} /></div>
                       </div>
                     );
@@ -837,8 +837,8 @@ export function ReportsPage() {
                 <div className="divide-y divide-stone-100 text-xs">
                   {prodStats.wasteRankRows.map((w) => (
                     <div key={w.name} className="px-5 py-3 flex justify-between items-center">
-                      <div><p className="font-semibold text-stone-900">{w.name}</p><p className="text-[11px] text-stone-500">{formatQuantity(w.qty, w.unit)} wasted</p></div>
-                      <span className="font-bold text-red-700">{formatINR(w.cost)}</span>
+                      <div><p className="font-semibold text-stone-900">{w.name}</p><p className="text-xs text-stone-500">{formatQuantity(w.qty, w.unit)} wasted</p></div>
+                      <span className="font-semibold text-red-700">{formatINR(w.cost)}</span>
                     </div>
                   ))}
                 </div>
@@ -858,15 +858,15 @@ export function ReportsPage() {
                       <li key={m.id} className="px-5 py-3 flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-semibold text-stone-900">{ing?.name ?? 'Ingredient'}</p>
-                          <p className="text-[11px] text-stone-500">{new Date(m.created_at).toLocaleString('en-IN')}</p>
-                          {m.note && <p className="text-[11px] text-sky-900 bg-sky-50 rounded px-2 py-0.5 mt-1 inline-block">Reason: {m.note}</p>}
+                          <p className="text-xs text-stone-500">{new Date(m.created_at).toLocaleString('en-IN')}</p>
+                          {m.note && <p className="text-xs text-sky-900 bg-sky-50 rounded px-2 py-0.5 mt-1 inline-block">Reason: {m.note}</p>}
                         </div>
                         <div className="text-right shrink-0">
                           <span className="font-semibold text-stone-800 block">{ing ? formatQuantity(Number(m.quantity), ing.unit) : m.quantity}</span>
                           {m.reason === 'waste' && cpu > 0 && (
-                            <span className="text-[11px] text-red-700 font-medium block">{formatINR(Math.abs(Number(m.quantity)) * cpu)}</span>
+                            <span className="text-xs text-red-700 font-medium block">{formatINR(Math.abs(Number(m.quantity)) * cpu)}</span>
                           )}
-                          <span className={`mt-0.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-medium capitalize ${m.reason === 'waste' ? 'bg-red-100 text-red-800' : 'bg-sky-100 text-sky-900'}`}>
+                          <span className={`mt-0.5 inline-block px-2 py-0.5 rounded-full text-xs font-medium capitalize ${m.reason === 'waste' ? 'bg-red-100 text-red-800' : 'bg-sky-100 text-sky-900'}`}>
                             {m.reason}
                           </span>
                         </div>

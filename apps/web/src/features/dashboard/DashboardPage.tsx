@@ -134,7 +134,7 @@ export function DashboardPage() {
 }
 
 function StandardDashboardPage() {
-  const { profile, role, canManageTeam: isOwner, canManageSuppliers: isManagerOrOwner } = useAuth();
+  const { role, canManageTeam: isOwner, canManageSuppliers: isManagerOrOwner } = useAuth();
 
   const [pantry, setPantry] = useState<PantryRow[]>([]);
   const [batches, setBatches] = useState<BatchStockRow[]>([]);
@@ -288,7 +288,7 @@ function StandardDashboardPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900">
-            Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}
+            Bakery overview
           </h1>
           <p className="text-sm text-stone-600 mt-1">
             Signed in as{' '}
@@ -420,7 +420,7 @@ function StandardDashboardPage() {
               </div>
               <div className="h-2 rounded-full bg-stone-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-emerald-600 transition-all"
+                  className="h-full rounded-full bg-emerald-600 transition-colors"
                   style={{ width: `${metrics.stockPct}%` }}
                 />
               </div>
@@ -436,7 +436,7 @@ function StandardDashboardPage() {
               </div>
               <div className="h-2 rounded-full bg-stone-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-bakery-600 transition-all"
+                  className="h-full rounded-full bg-bakery-600 transition-colors"
                   style={{ width: `${metrics.recipePct}%` }}
                 />
               </div>
@@ -559,7 +559,7 @@ function StandardDashboardPage() {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
+                      className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${
                         days !== null && days < 0
                           ? 'bg-red-100 text-red-800'
                           : 'bg-amber-100 text-amber-800'
@@ -578,7 +578,7 @@ function StandardDashboardPage() {
                       In stock: {formatQuantity(item.in_stock, item.unit)}
                     </p>
                   </div>
-                  <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-800 whitespace-nowrap">
+                  <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 whitespace-nowrap">
                     Low stock
                   </span>
                 </li>
@@ -622,7 +622,7 @@ function StandardDashboardPage() {
                         {move.quantity > 0 ? '+' : ''}
                         {ing ? formatQuantity(move.quantity, ing.unit) : move.quantity}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${meta.style}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${meta.style}`}>
                         {meta.label}
                       </span>
                     </div>

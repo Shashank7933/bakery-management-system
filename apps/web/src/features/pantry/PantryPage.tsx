@@ -386,7 +386,7 @@ export function PantryPage() {
                           <div className="flex items-center gap-2.5">
                             <span className="font-medium text-stone-900">{item.name}</span>
                             {batchCount > 1 && (
-                              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600 whitespace-nowrap">
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600 whitespace-nowrap">
                                 {batchCount} batches
                               </span>
                             )}
@@ -470,7 +470,7 @@ export function PantryPage() {
               )}
 
               <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                <h3 className="text-xs font-semibold text-stone-500">
                   Batches ({selectedBatches.length})
                 </h3>
 
@@ -501,11 +501,11 @@ export function PantryPage() {
                                 {formatQuantity(batch.quantity, selectedRow.unit)}
                               </span>
                               {isQuarantined ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-800 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 whitespace-nowrap">
                                   <ShieldAlert className="w-3 h-3" /> Quarantined
                                 </span>
                               ) : isNextUp ? (
-                                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-bakery-100 text-bakery-900 whitespace-nowrap">
+                                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-bakery-100 text-bakery-900 whitespace-nowrap">
                                   Used 1st
                                 </span>
                               ) : null}
@@ -530,7 +530,7 @@ export function PantryPage() {
 
                           {canQuarantineBatch && (
                             <div className="pt-2 border-t border-stone-200/70 flex items-center justify-between gap-2">
-                              <span className="text-[11px] text-stone-500 truncate">
+                              <span className="text-xs text-stone-500 truncate">
                                 {isQuarantined
                                   ? batch.quarantine_reason ?? 'Locked from kitchen FEFO'
                                   : `Batch #${batch.batch_id} · Available for production`}
@@ -539,7 +539,7 @@ export function PantryPage() {
                                 type="button"
                                 disabled={busyBatchId === batch.batch_id}
                                 onClick={() => handleToggleQuarantine(batch)}
-                                className={`shrink-0 rounded-lg text-[11px] font-medium px-2.5 py-1 border transition-colors ${
+                                className={`shrink-0 rounded-lg text-xs font-medium px-2.5 py-1 border transition-colors ${
                                   isQuarantined
                                     ? 'border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800'
                                     : 'border-red-200 bg-white hover:bg-red-50 text-red-700'

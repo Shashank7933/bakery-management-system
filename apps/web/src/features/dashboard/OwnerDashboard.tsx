@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowUpRight, Plus, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
+import type { DeliverySlot } from '@bakery/shared';
 import {
-  daysUntilExpiry,
-  EXPIRY_WARNING_DAYS,
-  type DeliverySlot,
-  type FinishedStockRow,
-  type PantryRow,
-} from '@bakery/shared';
-import { useAuth } from '@/features/auth/AuthContext';
+  btnIcon,
+  btnSecondary,
+  LedgerCard,
+  PageHeader,
+  StatTile,
+  TicketChip,
+} from '@/components/ui/Ledger';
 import { supabase } from '@/lib/supabase';
 
 interface PnlSummary {
@@ -17,12 +18,9 @@ interface PnlSummary {
   cash_sales: number;
   upi_sales: number;
   card_sales: number;
-  voided_total: number;
   purchases: number;
   expenses: number;
-  pending_expenses?: number;
   salaries: number;
-  supplier_payments: number;
   net_profit: number;
 }
 
@@ -38,8 +36,6 @@ interface DeliveryMiniRow {
   cod_handed_over: boolean;
   cod_collected_amount: number;
   total_amount: number;
-  crates_out: number;
-  crates_returned: number;
   delivery_date: string;
   delivery_slot: DeliverySlot;
   delivered_at: string | null;
@@ -52,14 +48,8 @@ function localToday(): string {
 
 function formatINR(value: number): string {
   const num = Number(value);
-  const abs = Math.abs(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const abs = Math.abs(Math.round(num)).toLocaleString('en-IN');
   return num < 0 ? `−₹${abs}` : `₹${abs}`;
-}
-
-function isToday(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
 }
 
 function slotDeadlineMs(deliveryDate: string, slot: DeliverySlot): number {
@@ -68,17 +58,10 @@ function slotDeadlineMs(deliveryDate: string, slot: DeliverySlot): number {
 }
 
 export function OwnerDashboard() {
-  const { profile, role } = useAuth();
-  const isAdmin = role === 'admin';
   const now = new Date();
   const todayStr = localToday();
   const monthStartStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
   const monthLabel = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-  const headingName = profile?.full_name
-    ? `Hi, ${profile.full_name.replace(/^Demo\s+/i, '')}`
-    : isAdmin
-      ? 'Admin Overview'
-      : 'Owner Overview';
 
   const [todayPnl, setTodayPnl] = useState<PnlSummary | null>(null);
   const [mtdPnl, setMtdPnl] = useState<PnlSummary | null>(null);
@@ -88,15 +71,6 @@ export function OwnerDashboard() {
   const [supplierDue, setSupplierDue] = useState(0);
   const [salaryPaidCount, setSalaryPaidCount] = useState(0);
   const [teamCount, setTeamCount] = useState(0);
-
-  // Admin-only operational state
-  const [pantry, setPantry] = useState<PantryRow[]>([]);
-  const [readyStock, setReadyStock] = useState<FinishedStockRow[]>([]);
-  const [pendingBake, setPendingBake] = useState(0);
-  const [pendingRecipe, setPendingRecipe] = useState(0);
-  const [pendingPurchase, setPendingPurchase] = useState(0);
-  const [batchesToday, setBatchesToday] = useState(0);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,31 +79,6 @@ export function OwnerDashboard() {
     setLoading(true);
     setError(null);
     const payMonth = todayStr.slice(0, 7);
-
-    const basePromises = [
-      supabase.rpc('get_accounts_pnl_summary', { p_start: todayStr, p_end: todayStr }),
-      supabase.rpc('get_accounts_pnl_summary', { p_start: monthStartStr, p_end: todayStr }),
-      supabase.from('expenses').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
-      supabase.from('complaints').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress']),
-      supabase
-        .from('delivery_orders')
-        .select('status, payment_mode, cod_handed_over, cod_collected_amount, total_amount, crates_out, crates_returned, delivery_date, delivery_slot, delivered_at'),
-      supabase.from('batches').select('supplier_id, cost_per_unit, stock_movements(quantity, reason)'),
-      supabase.from('supplier_payments').select('amount'),
-      supabase.from('salary_records').select('status').eq('pay_month', payMonth),
-      supabase.from('profiles').select('id', { count: 'exact', head: true }),
-    ] as const;
-
-    const adminPromises = isAdmin
-      ? ([
-          supabase.from('pantry').select('id, name, unit, in_stock, is_low, next_expiry'),
-          supabase.rpc('get_ready_stock_summary'),
-          supabase.from('bake_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending_gm'),
-          supabase.from('recipe_change_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending_gm'),
-          supabase.from('purchase_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending_gm'),
-          supabase.from('production').select('batches_made, made_at').order('made_at', { ascending: false }).limit(50),
-        ] as const)
-      : null;
 
     const [
       todayRes,
@@ -141,7 +90,19 @@ export function OwnerDashboard() {
       supPayRes,
       salRes,
       profRes,
-    ] = await Promise.all(basePromises);
+    ] = await Promise.all([
+      supabase.rpc('get_accounts_pnl_summary', { p_start: todayStr, p_end: todayStr }),
+      supabase.rpc('get_accounts_pnl_summary', { p_start: monthStartStr, p_end: todayStr }),
+      supabase.from('expenses').select('id', { count: 'exact', head: true }).eq('approval_status', 'pending'),
+      supabase.from('complaints').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress']),
+      supabase
+        .from('delivery_orders')
+        .select('status, payment_mode, cod_handed_over, cod_collected_amount, total_amount, delivery_date, delivery_slot, delivered_at'),
+      supabase.from('batches').select('supplier_id, cost_per_unit, stock_movements(quantity, reason)'),
+      supabase.from('supplier_payments').select('amount'),
+      supabase.from('salary_records').select('status').eq('pay_month', payMonth),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }),
+    ]);
 
     const firstErr = todayRes.error || mtdRes.error || delRes.error;
     if (firstErr) {
@@ -172,22 +133,8 @@ export function OwnerDashboard() {
     const sals = (salRes.data ?? []) as { status: string }[];
     setSalaryPaidCount(sals.filter((s) => s.status === 'paid').length);
     setTeamCount(profRes.count ?? 0);
-
-    if (adminPromises) {
-      const [pantryRes, stockRes, bakeReqRes, recReqRes, purReqRes, prodRes] = await Promise.all(adminPromises);
-      setPantry((pantryRes.data ?? []) as PantryRow[]);
-      setReadyStock((stockRes.data ?? []) as FinishedStockRow[]);
-      setPendingBake(bakeReqRes.count ?? 0);
-      setPendingRecipe(recReqRes.count ?? 0);
-      setPendingPurchase(purReqRes.count ?? 0);
-      const todayProd = ((prodRes.data ?? []) as { batches_made: number; made_at: string }[])
-        .filter((r) => isToday(r.made_at))
-        .reduce((s, r) => s + Number(r.batches_made), 0);
-      setBatchesToday(todayProd);
-    }
-
     setLoading(false);
-  }, [todayStr, monthStartStr, isAdmin]);
+  }, [todayStr, monthStartStr]);
 
   useEffect(() => {
     loadData();
@@ -216,341 +163,208 @@ export function OwnerDashboard() {
 
     const outflow = (mtdPnl?.purchases ?? 0) + (mtdPnl?.expenses ?? 0) + (mtdPnl?.salaries ?? 0);
     const openIssues = openComplaints + pendingExpenses;
-
-    // Admin-only metrics
-    const lowStock = pantry.filter((p) => p.is_low).length;
-    const expiring = pantry.filter((p) => {
-      const d = daysUntilExpiry(p.next_expiry);
-      return d !== null && d <= EXPIRY_WARNING_DAYS;
-    }).length;
-    const displayPieces = readyStock.reduce((s, r) => s + Math.max(0, Number(r.on_display)), 0);
-    const adminApprovals =
-      pendingBake + pendingRecipe + pendingPurchase + pendingExpenses + openComplaints + codPendingRows.length;
+    const totalInflow = mtdPnl?.revenue ?? 0;
 
     return {
       activeDeliveries,
       deliveredMtdValue,
-      codDueCount: codPendingRows.length,
       codPendingAmount,
       onTimeRate,
       outflow,
+      totalInflow,
       openIssues,
-      lowStock,
-      expiring,
-      displayPieces,
-      adminApprovals,
     };
-  }, [
-    deliveries,
-    monthStartStr,
-    todayStr,
-    mtdPnl,
-    openComplaints,
-    pendingExpenses,
-    pantry,
-    readyStock,
-    pendingBake,
-    pendingRecipe,
-    pendingPurchase,
-  ]);
+  }, [deliveries, monthStartStr, todayStr, mtdPnl, openComplaints, pendingExpenses]);
 
   const net = mtdPnl?.net_profit ?? 0;
+  const maxBar = Math.max(1, mtdPnl?.revenue ?? 0, mtdPnl?.purchases ?? 0, mtdPnl?.expenses ?? 0, mtdPnl?.salaries ?? 0);
 
   return (
-    <div className="space-y-8 py-2">
-      {/* Calm Minimal Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-stone-400">{monthLabel}</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-stone-900 mt-1">{headingName}</h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/reports"
-            className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            Reports <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
-          <Link
-            to="/settings"
-            className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            Team ({teamCount}) <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
-          {isAdmin && (
-            <Link
-              to="/sales"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium px-3.5 py-2 transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" /> POS Sale
+    <div className="space-y-6">
+      <PageHeader
+        meta={<span>Owner ledger</span>}
+        title={monthLabel}
+        actions={
+          <>
+            <Link to="/reports" className={btnSecondary}>Reports</Link>
+            <Link to="/settings" className={btnSecondary}>
+              Team
+              <span className="font-mono text-xs text-ink-muted tabular-nums">{teamCount}</span>
             </Link>
-          )}
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            title="Refresh"
-            className="rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-500 p-2 transition-colors"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+            <button type="button" onClick={loadData} disabled={loading} title="Refresh" className={btnIcon}>
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+            </button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs text-red-800 inline-flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" /> {error}
+        <div className="bg-negative-soft border border-negative/20 rounded-lg px-4 py-2.5 text-sm text-negative inline-flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} /> {error}
         </div>
       )}
 
-      {/* 4 Pure Executive KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link to="/reports" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Net Profit (MTD)</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${net >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-            {formatINR(net)}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            In {formatINR(mtdPnl?.revenue ?? 0)} · Out {formatINR(metrics.outflow)}
-          </p>
-        </Link>
-
-        <Link to="/my-sales" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Today&apos;s Sales</p>
-          <p className="text-2xl font-semibold tracking-tight text-stone-900 mt-2">
-            {formatINR(todayPnl?.revenue ?? 0)}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {todayPnl?.bills ?? 0} bill{todayPnl?.bills === 1 ? '' : 's'} · MTD {formatINR(mtdPnl?.revenue ?? 0)}
-          </p>
-        </Link>
-
-        <Link to="/delivery-metrics" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Delivery On-Time</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${metrics.onTimeRate !== null && metrics.onTimeRate < 85 ? 'text-amber-700' : 'text-stone-900'}`}>
-            {metrics.onTimeRate !== null ? `${metrics.onTimeRate}%` : '—'}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {metrics.activeDeliveries} active · {formatINR(metrics.codPendingAmount)} COD due
-          </p>
-        </Link>
-
-        <Link to="/complaints" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">{isAdmin ? 'Action Needed' : 'Open Issues'}</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${(isAdmin ? metrics.adminApprovals : metrics.openIssues) > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
-            {isAdmin ? metrics.adminApprovals : metrics.openIssues}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {isAdmin
-              ? `${metrics.lowStock} low · ${metrics.expiring} expiring`
-              : `${openComplaints} complaints · ${pendingExpenses} expenses`}
-          </p>
-        </Link>
+        <StatTile
+          label="Net profit (month to date)"
+          value={formatINR(net)}
+          meta={`In ${formatINR(metrics.totalInflow)} · Out ${formatINR(metrics.outflow)}`}
+          tone={net >= 0 ? 'positive' : 'negative'}
+          to="/reports"
+        />
+        <StatTile
+          label="Today's sales"
+          value={formatINR(todayPnl?.revenue ?? 0)}
+          meta={`${todayPnl?.bills ?? 0} bill${todayPnl?.bills === 1 ? '' : 's'} · ${formatINR(metrics.totalInflow)} month to date`}
+          to="/my-sales"
+        />
+        <StatTile
+          label="Delivery on-time"
+          value={metrics.onTimeRate !== null ? `${metrics.onTimeRate}%` : '—'}
+          meta={`${metrics.activeDeliveries} active · ${formatINR(metrics.codPendingAmount)} COD due`}
+          tone={metrics.onTimeRate !== null && metrics.onTimeRate < 85 ? 'warning' : 'neutral'}
+          to="/delivery-metrics"
+        />
+        <StatTile
+          label="Open issues"
+          value={metrics.openIssues}
+          meta={`${openComplaints} complaints · ${pendingExpenses} expenses`}
+          tone={metrics.openIssues > 0 ? 'warning' : 'positive'}
+          to="/complaints"
+        />
       </div>
 
-      {/* 3 Spacious Minimal Columns — strictly aligned to each role's actual tabs */}
-      {!isAdmin ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* 1. Money (MTD) */}
-          <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-stone-900">Money (MTD)</h2>
-                <Link to="/reports" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                  P&amp;L <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-stone-500">Revenue</span>
-                  <span className="font-medium text-stone-900">{formatINR(mtdPnl?.revenue ?? 0)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-stone-500">Purchases</span>
-                  <span className="text-stone-600">−{formatINR(mtdPnl?.purchases ?? 0)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-stone-500">Expenses</span>
-                  <span className="text-stone-600">−{formatINR(mtdPnl?.expenses ?? 0)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-stone-500">Salaries</span>
-                  <span className="text-stone-600">−{formatINR(mtdPnl?.salaries ?? 0)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-              <span className="text-xs font-medium text-stone-500">Net Profit</span>
-              <span className={`text-lg font-semibold ${net >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
+      {/* Asymmetric ledger moment: wide Money flow bar ledger + narrow Watchlist */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <LedgerCard
+          className="lg:col-span-7"
+          title="Profit & loss ledger (month to date)"
+          actionLabel="Full report"
+          actionTo="/reports"
+          footer={
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-medium text-ink-secondary">Net profit</span>
+              <span className={`text-xl font-medium font-mono tabular-nums ${net >= 0 ? 'text-positive' : 'text-negative'}`}>
                 {formatINR(net)}
               </span>
             </div>
-          </section>
+          }
+        >
+          <div className="space-y-4">
+            {[
+              { label: 'Sales revenue', amount: mtdPnl?.revenue ?? 0, bar: 'bg-accent', sign: '' },
+              { label: 'Ingredient purchases', amount: mtdPnl?.purchases ?? 0, bar: 'bg-ink/25', sign: '−' },
+              { label: 'Operating expenses', amount: mtdPnl?.expenses ?? 0, bar: 'bg-ink/20', sign: '−' },
+              { label: 'Staff salaries', amount: mtdPnl?.salaries ?? 0, bar: 'bg-ink/15', sign: '−' },
+            ].map((row) => {
+              const pct = row.amount > 0 ? Math.max(2, Math.round((row.amount / maxBar) * 100)) : 0;
+              return (
+                <div key={row.label} className="space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-4 text-sm">
+                    <span className="text-ink-secondary">{row.label}</span>
+                    <span className="font-mono text-[13px] font-medium tabular-nums text-ink">
+                      {row.amount > 0 ? `${row.sign}${formatINR(row.amount)}` : formatINR(0)}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-[4px] bg-raised overflow-hidden">
+                    <div className={`h-full rounded-[4px] ${row.bar}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </LedgerCard>
 
-          {/* 2. People & Escalations */}
-          <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-stone-900">People &amp; Issues</h2>
-                <Link to="/salaries" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                  Payroll <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-stone-500">Team logins</span>
-                  <span className="font-semibold text-stone-900">{teamCount}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-stone-500">Salaries delivered</span>
-                  <span className="font-semibold text-emerald-700">{salaryPaidCount} / {teamCount}</span>
-                </div>
-                <Link to="/expenses" className="flex items-center justify-between hover:text-stone-950">
-                  <span className="text-stone-500">Pending expenses</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${pendingExpenses > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400'}`}>
-                    {pendingExpenses}
-                  </span>
-                </Link>
-                <Link to="/complaints" className="flex items-center justify-between hover:text-stone-950">
-                  <span className="text-stone-500">Open complaints</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${openComplaints > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400'}`}>
-                    {openComplaints}
-                  </span>
-                </Link>
-              </div>
+        <LedgerCard
+          className="lg:col-span-5"
+          title="People & escalations"
+          actionLabel="Payroll"
+          actionTo="/salaries"
+          footer={
+            <div className="flex items-center gap-2">
+              <Link to="/salaries" className={`${btnSecondary} flex-1`}>Salaries</Link>
+              <Link to="/complaints" className={`${btnSecondary} flex-1`}>Complaints</Link>
             </div>
+          }
+        >
+          <div className="divide-y divide-line text-sm">
+            <div className="py-2.5 flex items-center justify-between">
+              <span className="text-ink-secondary">Active team logins</span>
+              <span className="font-mono tabular-nums text-ink">{teamCount}</span>
+            </div>
+            <div className="py-2.5 flex items-center justify-between">
+              <span className="text-ink-secondary">Salaries delivered</span>
+              <TicketChip
+                code={`${salaryPaidCount} / ${teamCount}`}
+                tone={salaryPaidCount > 0 ? 'positive' : 'neutral'}
+                showDot
+              />
+            </div>
+            <Link to="/expenses" className="py-2.5 flex items-center justify-between hover:text-accent transition-colors">
+              <span className="text-ink-secondary">Pending expenses</span>
+              <TicketChip
+                code={String(pendingExpenses)}
+                tone={pendingExpenses > 0 ? 'warning' : 'neutral'}
+                showDot={pendingExpenses > 0}
+              />
+            </Link>
+            <Link to="/complaints" className="py-2.5 flex items-center justify-between hover:text-accent transition-colors">
+              <span className="text-ink-secondary">Open complaints</span>
+              <TicketChip
+                code={String(openComplaints)}
+                tone={openComplaints > 0 ? 'warning' : 'neutral'}
+                showDot={openComplaints > 0}
+              />
+            </Link>
+          </div>
+        </LedgerCard>
+      </div>
 
-            <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-              <Link to="/salaries" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-                Salaries
-              </Link>
-              <Link to="/complaints" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-                Complaints
-              </Link>
-            </div>
-          </section>
-
-          {/* 3. Sales & Delivery Health */}
-          <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-stone-900">Sales &amp; Delivery</h2>
-                <Link to="/my-sales" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                  Monitor <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-stone-500">Counter revenue (MTD)</span>
-                  <span className="font-semibold text-stone-900">{formatINR(mtdPnl?.revenue ?? 0)}</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-stone-400">
-                  <span>Cash {formatINR(mtdPnl?.cash_sales ?? 0)}</span>
-                  <span>UPI {formatINR(mtdPnl?.upi_sales ?? 0)}</span>
-                  <span>Card {formatINR(mtdPnl?.card_sales ?? 0)}</span>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-stone-100">
-                  <span className="text-stone-500">Delivered value (MTD)</span>
-                  <span className="font-semibold text-stone-900">{formatINR(metrics.deliveredMtdValue)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-stone-500">COD pending handover</span>
-                  <span className={`font-semibold ${metrics.codPendingAmount > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
-                    {formatINR(metrics.codPendingAmount)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-stone-500">Supplier dues</span>
-                  <span className="font-medium text-stone-700">{formatINR(supplierDue)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-              <Link to="/margins" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-                Margins
-              </Link>
-              <Link to="/delivery-metrics" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-                Delivery
-              </Link>
-            </div>
-          </section>
+      {/* Bottom sales & delivery row */}
+      <LedgerCard
+        title="Sales & delivery summary"
+        actionLabel="Sales monitor"
+        actionTo="/my-sales"
+      >
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+          <div>
+            <p className="text-xs text-ink-muted whitespace-nowrap">Counter revenue</p>
+            <p className="font-mono text-lg font-medium tabular-nums text-ink mt-1">
+              {formatINR(mtdPnl?.revenue ?? 0)}
+            </p>
+            <p className="text-xs font-mono tabular-nums text-ink-muted mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+              <span>Cash {formatINR(mtdPnl?.cash_sales ?? 0)}</span>
+              <span>UPI {formatINR(mtdPnl?.upi_sales ?? 0)}</span>
+              <span>Card {formatINR(mtdPnl?.card_sales ?? 0)}</span>
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-ink-muted whitespace-nowrap">Delivered value</p>
+            <p className="font-mono text-lg font-medium tabular-nums text-ink mt-1">
+              {formatINR(metrics.deliveredMtdValue)}
+            </p>
+            <Link to="/delivery-metrics" className="text-xs text-ink-muted hover:text-accent mt-1 inline-block">
+              View delivery metrics
+            </Link>
+          </div>
+          <div>
+            <p className="text-xs text-ink-muted">COD pending handover</p>
+            <p className={`font-mono text-lg font-medium tabular-nums mt-1 ${metrics.codPendingAmount > 0 ? 'text-warning' : 'text-positive'}`}>
+              {formatINR(metrics.codPendingAmount)}
+            </p>
+            <Link to="/margins" className="text-xs text-ink-muted hover:text-accent mt-1 inline-block">
+              View margin reports
+            </Link>
+          </div>
+          <div>
+            <p className="text-xs text-ink-muted">Supplier dues</p>
+            <p className="font-mono text-lg font-medium tabular-nums text-ink mt-1">
+              {formatINR(supplierDue)}
+            </p>
+            <p className="text-xs text-ink-muted mt-1">Balance payable</p>
+          </div>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Main Admin keeps full operational approvals & pulse */}
-          <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-stone-900">Financial Snapshot</h2>
-                <Link to="/reports" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                  P&amp;L <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between"><span className="text-stone-500">Revenue</span><span className="font-medium text-stone-900">{formatINR(mtdPnl?.revenue ?? 0)}</span></div>
-                <div className="flex justify-between"><span className="text-stone-500">Purchases</span><span className="text-stone-600">−{formatINR(mtdPnl?.purchases ?? 0)}</span></div>
-                <div className="flex justify-between"><span className="text-stone-500">Expenses</span><span className="text-stone-600">−{formatINR(mtdPnl?.expenses ?? 0)}</span></div>
-                <div className="flex justify-between"><span className="text-stone-500">Salaries</span><span className="text-stone-600">−{formatINR(mtdPnl?.salaries ?? 0)}</span></div>
-              </div>
-            </div>
-            <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-              <span className="text-xs font-medium text-stone-500">Net Profit</span>
-              <span className={`text-lg font-semibold ${net >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{formatINR(net)}</span>
-            </div>
-          </section>
-
-          <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-stone-900">Approvals &amp; Queues</h2>
-                <span className="text-xs text-stone-400">{metrics.adminApprovals} open</span>
-              </div>
-              <div className="space-y-2.5 text-xs">
-                {[
-                  { label: 'Bake Requests', count: pendingBake, to: '/bake-requests' },
-                  { label: 'Recipe Changes', count: pendingRecipe, to: '/recipe-approvals' },
-                  { label: 'Purchase Requests', count: pendingPurchase, to: '/purchase-requests' },
-                  { label: 'Expense Approvals', count: pendingExpenses, to: '/expenses' },
-                  { label: 'Open Complaints', count: openComplaints, to: '/complaints' },
-                  { label: 'COD Handovers', count: metrics.codDueCount, to: '/deliveries' },
-                ].map((row) => (
-                  <Link key={row.label} to={row.to} className="flex items-center justify-between py-1 hover:text-stone-950">
-                    <span className="text-stone-600">{row.label}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${row.count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-400'}`}>{row.count}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-              <Link to="/expenses" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2">Expenses</Link>
-              <Link to="/complaints" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2">Complaints</Link>
-            </div>
-          </section>
-
-          <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-semibold text-stone-900">Operations Pulse</h2>
-                <Link to="/display-stock" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">Display <ArrowUpRight className="w-3.5 h-3.5" /></Link>
-              </div>
-              <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between"><span className="text-stone-500">Ready on display</span><span className="font-semibold text-stone-900">{metrics.displayPieces} pcs</span></div>
-                <div className="flex items-center justify-between"><span className="text-stone-500">Baked today</span><span className="font-semibold text-stone-900">{batchesToday} batches</span></div>
-                <div className="flex items-center justify-between"><span className="text-stone-500">Active deliveries</span><span className="font-semibold text-stone-900">{metrics.activeDeliveries}</span></div>
-                <div className="flex items-center justify-between"><span className="text-stone-500">Pantry warnings</span><span className={`font-semibold ${metrics.lowStock + metrics.expiring > 0 ? 'text-red-700' : 'text-emerald-700'}`}>{metrics.lowStock} low · {metrics.expiring} exp</span></div>
-                <div className="flex items-center justify-between"><span className="text-stone-500">Supplier dues</span><span className="font-medium text-stone-700">{formatINR(supplierDue)}</span></div>
-              </div>
-            </div>
-            <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-              <Link to="/pantry" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2">Pantry</Link>
-              <Link to="/salaries" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2">Salaries</Link>
-            </div>
-          </section>
-        </div>
-      )}
+      </LedgerCard>
     </div>
   );
 }

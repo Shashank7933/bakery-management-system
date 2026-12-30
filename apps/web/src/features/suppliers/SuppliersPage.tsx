@@ -368,7 +368,7 @@ export function SuppliersPage() {
                       <p className="text-xs font-semibold text-stone-900">
                         {formatINR(summary?.totalSpend ?? 0)}
                       </p>
-                      <p className="text-[11px] text-stone-500">{summary?.count ?? 0} batches</p>
+                      <p className="text-xs text-stone-500">{summary?.count ?? 0} batches</p>
                     </div>
                   </button>
                 );
@@ -446,7 +446,7 @@ export function SuppliersPage() {
               )}
 
               <div className="flex-1 overflow-y-auto p-5">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-3">
+                <h3 className="text-xs font-semibold text-stone-500 mb-3">
                   Delivered Batches ({selectedSummary?.count ?? 0})
                 </h3>
                 {!selectedSummary || selectedSummary.rows.length === 0 ? (
@@ -503,7 +503,7 @@ export function SuppliersPage() {
 
       {payModalOpen && selectedSupplier && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal">
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
               <h2 className="font-semibold text-stone-900">Record Payment — {selectedSupplier.name}</h2>
               <button type="button" onClick={() => setPayModalOpen(false)} className="text-stone-400 hover:text-stone-700"><X className="w-5 h-5" /></button>
@@ -545,7 +545,7 @@ export function SuppliersPage() {
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal">
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
               <h2 className="font-semibold text-stone-900">
                 {editing ? 'Edit Supplier' : 'Add Supplier'}

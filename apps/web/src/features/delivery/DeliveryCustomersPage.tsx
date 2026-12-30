@@ -392,16 +392,16 @@ export function DeliveryCustomersPage() {
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <h3 className="font-semibold text-sm text-stone-900">{c.name}</h3>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-stone-100 text-stone-600 capitalize">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600 capitalize">
                             {c.customer_type}
                           </span>
                           {c.route_area && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-50 text-sky-700">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700">
                               {c.route_area}
                             </span>
                           )}
                           {c.standing_active && (
-                            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-100 text-violet-800">
+                            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-800">
                               <Repeat className="w-2.5 h-2.5" /> Daily
                             </span>
                           )}
@@ -415,7 +415,7 @@ export function DeliveryCustomersPage() {
                           </p>
                         )}
                       </div>
-                      <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${st.cratesPending > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-500'}`}>
+                      <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold ${st.cratesPending > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-500'}`}>
                         {st.cratesPending} crate{st.cratesPending === 1 ? '' : 's'} out
                       </span>
                     </div>
@@ -423,7 +423,7 @@ export function DeliveryCustomersPage() {
                     {(c.standing_items?.length ?? 0) > 0 && (
                       <div className="flex flex-wrap gap-1 pt-1">
                         {c.standing_items.map((it, idx) => (
-                          <span key={idx} className="text-[11px] bg-stone-50 border border-stone-200 rounded-lg px-2 py-0.5 text-stone-700">
+                          <span key={idx} className="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2 py-0.5 text-stone-700">
                             {it.quantity}× {it.name}
                           </span>
                         ))}
@@ -442,7 +442,7 @@ export function DeliveryCustomersPage() {
                             type="button"
                             disabled={reorderingId === c.id}
                             onClick={() => handleQuickReorder(c)}
-                            className="rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white px-2.5 py-1 text-[11px] font-medium"
+                            className="rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white px-2.5 py-1 text-xs font-medium"
                           >
                             Reorder ({formatINR(templateTotal)})
                           </button>
@@ -450,7 +450,7 @@ export function DeliveryCustomersPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(c)}
-                          className="rounded-lg border border-stone-200 bg-white hover:bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-stone-700"
+                          className="rounded-lg border border-stone-200 bg-white hover:bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700"
                         >
                           Edit
                         </button>
@@ -467,7 +467,7 @@ export function DeliveryCustomersPage() {
       {/* Add / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-xl max-h-[90vh] flex flex-col shadow-lg overflow-hidden">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-xl max-h-[90vh] flex flex-col shadow-modal overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between shrink-0">
               <h2 className="font-semibold text-stone-900">{editing ? 'Edit Customer' : 'Add B2B / Regular Customer'}</h2>
               <button type="button" onClick={() => setModalOpen(false)} className="text-stone-400 hover:text-stone-700">

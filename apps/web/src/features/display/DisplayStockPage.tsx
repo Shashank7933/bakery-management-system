@@ -193,7 +193,7 @@ export function DisplayStockPage() {
           disabled={isBusy}
           onClick={() => handleToggleRequest(product)}
           title="Waiting for GM approval — click to cancel"
-          className={`${compact ? 'px-2.5 py-1' : 'w-full py-1.5'} inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 text-[11px] font-semibold text-amber-900 transition-colors`}
+          className={`${compact ? 'px-2.5 py-1' : 'w-full py-1.5'} inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 text-xs font-semibold text-amber-900 transition-colors`}
         >
           <Bell className="w-3 h-3 shrink-0" />
           Pending GM (Cancel)
@@ -204,7 +204,7 @@ export function DisplayStockPage() {
     if (req?.status === 'approved' || req?.status === 'baking') {
       return (
         <span
-          className={`${compact ? 'px-2.5 py-1' : 'w-full py-1.5'} inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-800`}
+          className={`${compact ? 'px-2.5 py-1' : 'w-full py-1.5'} inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800`}
         >
           <Flame className="w-3 h-3 shrink-0" />
           {req.status === 'baking' ? 'Baking Now' : 'Sent to Kitchen'}
@@ -218,7 +218,7 @@ export function DisplayStockPage() {
         type="button"
         disabled={isBusy}
         onClick={() => handleToggleRequest(product)}
-        className={`${compact ? 'px-2.5 py-1' : 'w-full py-1.5'} inline-flex items-center justify-center gap-1.5 rounded-lg border text-[11px] font-semibold transition-colors disabled:opacity-50 ${
+        className={`${compact ? 'px-2.5 py-1' : 'w-full py-1.5'} inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs font-semibold transition-colors disabled:opacity-50 ${
           isLowOrOut
             ? 'border-bakery-300 bg-bakery-50 hover:bg-bakery-100 text-bakery-900'
             : 'border-stone-200 bg-white hover:bg-stone-50 text-stone-600'
@@ -456,19 +456,19 @@ export function DisplayStockPage() {
                     >
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${badgeStyle}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${badgeStyle}`}>
                       {left > 0 ? `${left} left` : '0 left'}
                     </span>
                   </div>
 
                   <div>
                     <p className="font-semibold text-sm text-stone-900 line-clamp-2">{p.name}</p>
-                    <p className="text-[11px] text-stone-500 mt-0.5 capitalize">
+                    <p className="text-xs text-stone-500 mt-0.5 capitalize">
                       {p.category} · {p.selling_price !== null ? formatINR(Number(p.selling_price)) : 'No price'}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+                  <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
                     <span>Baked: {p.produced_pieces}</span>
                     <span>Sold: {p.sold_pieces}</span>
                   </div>
@@ -481,7 +481,7 @@ export function DisplayStockPage() {
         ) : (
           <div className="bg-white border border-stone-200 rounded-2xl overflow-hidden">
             <table className="w-full text-sm text-left">
-              <thead className="bg-stone-50 text-[11px] uppercase text-stone-500 border-b border-stone-200 sticky top-0">
+              <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200 sticky top-0">
                 <tr>
                   <th className="px-4 py-2.5">Product</th>
                   <th className="px-3 py-2.5 capitalize">Type</th>

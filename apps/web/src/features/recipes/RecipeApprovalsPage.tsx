@@ -292,15 +292,15 @@ export function RecipeApprovalsPage() {
                       <p className="font-semibold text-sm text-stone-900 truncate">
                         #{req.id} · {req.product_name}
                       </p>
-                      <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${meta.style}`}>
+                      <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${meta.style}`}>
                         {meta.label}
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-500 truncate">
+                    <p className="text-xs text-stone-500 truncate">
                       By {req.requested_by_name ?? 'Kitchen Manager'}
                       {req.reason ? ` · ${req.reason}` : ''}
                     </p>
-                    <p className="text-[11px] text-stone-400 inline-flex items-center gap-1">
+                    <p className="text-xs text-stone-400 inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {new Date(req.created_at).toLocaleString('en-IN')}
                     </p>
@@ -326,7 +326,7 @@ export function RecipeApprovalsPage() {
                       {selected.product_name}
                     </h2>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_META[selected.status].style}`}
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${STATUS_META[selected.status].style}`}
                     >
                       {STATUS_META[selected.status].label}
                     </span>
@@ -371,7 +371,7 @@ export function RecipeApprovalsPage() {
                 {/* Ingredient Diff Table */}
                 <div className="border border-stone-200 rounded-xl overflow-hidden">
                   <table className="w-full text-sm text-left">
-                    <thead className="bg-stone-50 text-[11px] uppercase text-stone-500 border-b border-stone-200">
+                    <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200">
                       <tr>
                         <th className="px-4 py-2.5">Ingredient</th>
                         <th className="px-3 py-2.5">Change</th>
@@ -392,7 +392,7 @@ export function RecipeApprovalsPage() {
                         return (
                           <tr key={line.ingredient_id} className={rowBg}>
                             <td className="px-4 py-2.5 font-medium text-stone-900">{line.name}</td>
-                            <td className="px-3 py-2.5 text-[11px] font-semibold">
+                            <td className="px-3 py-2.5 text-xs font-semibold">
                               {line.kind === 'added' && (
                                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                                   + Added
@@ -421,7 +421,7 @@ export function RecipeApprovalsPage() {
                                       : 'missing'}
                                   </span>
                                   {line.before.note && (
-                                    <p className="text-[11px] text-stone-400">{line.before.note}</p>
+                                    <p className="text-xs text-stone-400">{line.before.note}</p>
                                   )}
                                 </div>
                               ) : (
@@ -437,7 +437,7 @@ export function RecipeApprovalsPage() {
                                       : 'missing'}
                                   </span>
                                   {line.after.note && (
-                                    <p className="text-[11px] text-stone-500 font-normal">
+                                    <p className="text-xs text-stone-500 font-normal">
                                       {line.after.note}
                                     </p>
                                   )}

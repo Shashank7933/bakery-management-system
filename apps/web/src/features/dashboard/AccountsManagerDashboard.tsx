@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowUpRight, Download, RefreshCw } from 'lucide-react';
+import { AlertCircle, Download, RefreshCw } from 'lucide-react';
 import type {
   ExpenseRecord,
   Profile,
   Supplier,
   SupplierPayment,
 } from '@bakery/shared';
-import { useAuth } from '@/features/auth/AuthContext';
+import {
+  btnIcon,
+  btnPrimary,
+  btnSecondary,
+  LedgerCard,
+  PageHeader,
+  StatTile,
+  TicketChip,
+} from '@/components/ui/Ledger';
 import { supabase } from '@/lib/supabase';
 
 interface PnlSummary {
@@ -39,13 +47,11 @@ interface SaleMiniRow {
 
 function formatINR(value: number): string {
   const num = Number(value);
-  const abs = Math.abs(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const abs = Math.abs(Math.round(num)).toLocaleString('en-IN');
   return num < 0 ? `−₹${abs}` : `₹${abs}`;
 }
 
 export function AccountsManagerDashboard() {
-  const { profile } = useAuth();
-
   const [todayPnl, setTodayPnl] = useState<PnlSummary | null>(null);
   const [mtdPnl, setMtdPnl] = useState<PnlSummary | null>(null);
   const [pendingExpenses, setPendingExpenses] = useState<ExpenseRecord[]>([]);
@@ -123,10 +129,7 @@ export function AccountsManagerDashboard() {
     });
   }, [suppliers, batches, payments]);
 
-  const totalSupplierDue = useMemo(
-    () => payables.reduce((sum, s) => sum + s.due, 0),
-    [payables],
-  );
+  const totalSupplierDue = useMemo(() => payables.reduce((sum, s) => sum + s.due, 0), [payables]);
 
   const counterTotals = useMemo(() => {
     const cmMap = new Map<string, { id: string; name: string; bills: number; revenue: number }>();
@@ -167,221 +170,177 @@ export function AccountsManagerDashboard() {
 
   const net = mtdPnl?.net_profit ?? 0;
   const totalOutflow = (mtdPnl?.purchases ?? 0) + (mtdPnl?.expenses ?? 0) + (mtdPnl?.salaries ?? 0);
+  const maxBar = Math.max(1, mtdPnl?.revenue ?? 0, mtdPnl?.purchases ?? 0, mtdPnl?.expenses ?? 0, mtdPnl?.salaries ?? 0);
 
   return (
-    <div className="space-y-8 py-2">
-      {/* Minimal Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-stone-400">{monthLabel}</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-stone-900 mt-1">
-            {profile?.full_name ? `Hi, ${profile.full_name.replace(/^Demo\s+/i, '')}` : 'Accounts Overview'}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            to="/reports"
-            className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            Reports <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
-          <button
-            type="button"
-            disabled={!mtdPnl}
-            onClick={exportPnlCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white text-xs font-medium px-3.5 py-2 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" /> Export P&amp;L
-          </button>
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            title="Refresh"
-            className="rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-500 p-2 transition-colors"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        meta={<span>Accounts ledger</span>}
+        title={monthLabel}
+        actions={
+          <>
+            <Link to="/reports" className={btnSecondary}>Reports</Link>
+            <button type="button" disabled={!mtdPnl} onClick={exportPnlCsv} className={btnPrimary}>
+              <Download className="w-4 h-4" strokeWidth={1.5} />
+              Export P&amp;L
+            </button>
+            <button type="button" onClick={loadData} disabled={loading} title="Refresh" className={btnIcon}>
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+            </button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs text-red-800 inline-flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" /> {error}
+        <div className="bg-negative-soft border border-negative/20 rounded-lg px-4 py-2.5 text-sm text-negative inline-flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} /> {error}
         </div>
       )}
 
-      {/* 4 Calm Minimal KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-stone-200/80 rounded-2xl p-5">
-          <p className="text-xs text-stone-400">Net Profit (MTD)</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${net >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-            {formatINR(net)}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            In {formatINR(mtdPnl?.revenue ?? 0)} · Out {formatINR(totalOutflow)}
-          </p>
-        </div>
-
-        <Link to="/my-sales" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Today&apos;s Sales</p>
-          <p className="text-2xl font-semibold tracking-tight text-stone-900 mt-2">
-            {formatINR(todayPnl?.revenue ?? 0)}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {todayPnl?.bills ?? 0} bill{todayPnl?.bills === 1 ? '' : 's'} · MTD {formatINR(mtdPnl?.revenue ?? 0)}
-          </p>
-        </Link>
-
-        <Link to="/expenses" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Pending Expenses</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${pendingExpenses.length > 0 ? 'text-amber-700' : 'text-stone-900'}`}>
-            {pendingExpenses.length}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {pendingExpenses.length > 0
-              ? `${formatINR(mtdPnl?.pending_expenses ?? 0)} awaiting review`
-              : 'All caught up'}
-          </p>
-        </Link>
-
-        <Link to="/suppliers" className="bg-white border border-stone-200/80 hover:border-stone-300 rounded-2xl p-5 transition-colors">
-          <p className="text-xs text-stone-400">Supplier Dues</p>
-          <p className={`text-2xl font-semibold tracking-tight mt-2 ${totalSupplierDue > 0 ? 'text-stone-900' : 'text-emerald-700'}`}>
-            {formatINR(totalSupplierDue)}
-          </p>
-          <p className="text-[11px] text-stone-400 mt-1.5">
-            {payables.filter((p) => p.due > 0).length} vendor{payables.filter((p) => p.due > 0).length === 1 ? '' : 's'} payable
-          </p>
-        </Link>
+        <StatTile
+          label="Net profit (month to date)"
+          value={formatINR(net)}
+          meta={`In ${formatINR(mtdPnl?.revenue ?? 0)} · Out ${formatINR(totalOutflow)}`}
+          tone={net >= 0 ? 'positive' : 'negative'}
+        />
+        <StatTile
+          label="Today's sales"
+          value={formatINR(todayPnl?.revenue ?? 0)}
+          meta={`${todayPnl?.bills ?? 0} bill${todayPnl?.bills === 1 ? '' : 's'} · ${formatINR(mtdPnl?.revenue ?? 0)} month to date`}
+          to="/my-sales"
+        />
+        <StatTile
+          label="Pending expenses"
+          value={pendingExpenses.length}
+          meta={pendingExpenses.length > 0 ? `${formatINR(mtdPnl?.pending_expenses ?? 0)} awaiting review` : 'All caught up'}
+          tone={pendingExpenses.length > 0 ? 'warning' : 'neutral'}
+          to="/expenses"
+        />
+        <StatTile
+          label="Supplier dues"
+          value={formatINR(totalSupplierDue)}
+          meta={`${payables.filter((p) => p.due > 0).length} vendor${payables.filter((p) => p.due > 0).length === 1 ? '' : 's'} payable`}
+          tone={totalSupplierDue > 0 ? 'neutral' : 'positive'}
+          to="/suppliers"
+        />
       </div>
 
-      {/* 3 Spacious Minimal Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* 1. P&L Summary */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-stone-900">Monthly P&amp;L</h2>
-              <Link to="/reports" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                Full <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <LedgerCard
+          className="lg:col-span-5"
+          title="Monthly P&L"
+          actionLabel="Full report"
+          actionTo="/reports"
+          footer={
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-medium text-ink-secondary">Net profit</span>
+              <span className={`text-lg font-medium font-mono tabular-nums ${net >= 0 ? 'text-positive' : 'text-negative'}`}>
+                {formatINR(net)}
+              </span>
             </div>
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-stone-500">Revenue</span>
-                <span className="font-medium text-stone-900">{formatINR(mtdPnl?.revenue ?? 0)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-stone-500">Purchases</span>
-                <span className="text-stone-600">−{formatINR(mtdPnl?.purchases ?? 0)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-stone-500">Expenses</span>
-                <span className="text-stone-600">−{formatINR(mtdPnl?.expenses ?? 0)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-stone-500">Salaries</span>
-                <span className="text-stone-600">−{formatINR(mtdPnl?.salaries ?? 0)}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-            <span className="text-xs font-medium text-stone-500">Net Profit</span>
-            <span className={`text-lg font-semibold ${net >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-              {formatINR(net)}
-            </span>
-          </div>
-        </section>
-
-        {/* 2. Counter Managers (strictly counter_manager!) */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-stone-900">Counter Sales</h2>
-              <Link to="/my-sales" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                Monitor <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            {counterTotals.length === 0 ? (
-              <p className="text-sm text-stone-400">No counter managers added yet.</p>
-            ) : (
-              <div className="space-y-3.5">
-                {counterTotals.map((cm) => (
-                  <div key={cm.id} className="flex items-center justify-between text-sm">
-                    <div>
-                      <p className="font-medium text-stone-900">{cm.name}</p>
-                      <p className="text-[11px] text-stone-400">{cm.bills} bill{cm.bills === 1 ? '' : 's'} this month</p>
-                    </div>
-                    <span className="font-semibold text-stone-900">{formatINR(cm.revenue)}</span>
+          }
+        >
+          <div className="space-y-4">
+            {[
+              { label: 'Revenue', amount: mtdPnl?.revenue ?? 0, bar: 'bg-accent', sign: '' },
+              { label: 'Purchases', amount: mtdPnl?.purchases ?? 0, bar: 'bg-ink/25', sign: '−' },
+              { label: 'Expenses', amount: mtdPnl?.expenses ?? 0, bar: 'bg-ink/20', sign: '−' },
+              { label: 'Salaries', amount: mtdPnl?.salaries ?? 0, bar: 'bg-ink/15', sign: '−' },
+            ].map((row) => {
+              const pct = row.amount > 0 ? Math.max(2, Math.round((row.amount / maxBar) * 100)) : 0;
+              return (
+                <div key={row.label} className="space-y-1.5">
+                  <div className="flex items-baseline justify-between text-sm">
+                    <span className="text-ink-secondary">{row.label}</span>
+                    <span className="font-mono text-[13px] tabular-nums text-ink">
+                      {row.amount > 0 ? `${row.sign}${formatINR(row.amount)}` : formatINR(0)}
+                    </span>
                   </div>
-                ))}
-              </div>
-            )}
+                  <div className="h-1.5 w-full rounded-[4px] bg-raised overflow-hidden">
+                    <div className={`h-full rounded-[4px] ${row.bar}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
+        </LedgerCard>
 
-          <div className="pt-4 border-t border-stone-100 flex items-center justify-between text-xs text-stone-400">
-            <span>Cash {formatINR(mtdPnl?.cash_sales ?? 0)}</span>
-            <span>UPI {formatINR(mtdPnl?.upi_sales ?? 0)}</span>
-            <span>Card {formatINR(mtdPnl?.card_sales ?? 0)}</span>
-          </div>
-        </section>
+        <LedgerCard
+          className="lg:col-span-3"
+          title="Counter sales"
+          actionLabel="Monitor"
+          actionTo="/my-sales"
+          footer={
+            <div className="flex items-center justify-between text-xs font-mono tabular-nums text-ink-muted">
+              <span>Cash {formatINR(mtdPnl?.cash_sales ?? 0)}</span>
+              <span>UPI {formatINR(mtdPnl?.upi_sales ?? 0)}</span>
+              <span>Card {formatINR(mtdPnl?.card_sales ?? 0)}</span>
+            </div>
+          }
+        >
+          {counterTotals.length === 0 ? (
+            <p className="text-sm text-ink-muted">No counter managers added yet</p>
+          ) : (
+            <div className="divide-y divide-line">
+              {counterTotals.map((cm) => (
+                <div key={cm.id} className="py-2.5 flex items-center justify-between text-sm">
+                  <div className="min-w-0 pr-3">
+                    <p className="font-medium text-ink truncate">{cm.name}</p>
+                    <p className="text-xs text-ink-muted tabular-nums">
+                      {cm.bills} bill{cm.bills === 1 ? '' : 's'} this month
+                    </p>
+                  </div>
+                  <span className="font-mono text-[13px] font-medium tabular-nums text-ink shrink-0">
+                    {formatINR(cm.revenue)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </LedgerCard>
 
-        {/* 3. Pending Approvals & Supplier Dues */}
-        <section className="bg-white border border-stone-200/80 rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-5">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-semibold text-stone-900">Expense Approvals</h2>
-                <Link to="/expenses" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                  Ledger <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+        <LedgerCard
+          className="lg:col-span-4"
+          title="Approvals & dues"
+          actionLabel="Ledger"
+          actionTo="/expenses"
+          footer={
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to="/expenses" className={`${btnSecondary} flex-1 min-w-0`}>Expense</Link>
+              <Link to="/salaries" className={`${btnSecondary} flex-1 min-w-0`}>Salaries</Link>
+            </div>
+          }
+        >
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs text-ink-muted">Expense requests</p>
               {pendingExpenses.length === 0 ? (
-                <p className="text-xs text-stone-400">No pending requests from departments.</p>
+                <p className="text-xs text-ink-secondary">No pending requests</p>
               ) : (
                 <div className="space-y-2">
                   {pendingExpenses.slice(0, 3).map((e) => (
-                    <div key={e.id} className="flex items-center justify-between text-xs">
-                      <span className="text-stone-700 truncate pr-2">{e.title}</span>
-                      <span className="font-semibold text-amber-700 whitespace-nowrap">{formatINR(e.amount)}</span>
+                    <div key={e.id} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-ink truncate">{e.title}</span>
+                      <TicketChip code={formatINR(e.amount)} tone="warning" showDot />
                     </div>
                   ))}
                 </div>
               )}
             </div>
-
-            <div className="pt-4 border-t border-stone-100">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-semibold text-stone-900">Supplier Dues</h2>
-                <Link to="/suppliers" className="text-xs text-stone-400 hover:text-stone-900 inline-flex items-center gap-0.5">
-                  Pay <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              <div className="space-y-2 text-xs">
-                {payables.map((s) => (
-                  <div key={s.id} className="flex items-center justify-between">
-                    <span className="text-stone-600 truncate pr-2">{s.name}</span>
-                    <span className={`font-medium whitespace-nowrap ${s.due > 0 ? 'text-stone-900' : 'text-emerald-700'}`}>
-                      {s.due > 0 ? formatINR(s.due) : 'Settled'}
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div className="pt-3 border-t border-line space-y-2">
+              <p className="text-xs text-ink-muted">Supplier balances</p>
+              {payables.map((s) => (
+                <div key={s.id} className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-ink-secondary truncate">{s.name}</span>
+                  <span className={`font-mono tabular-nums whitespace-nowrap ${s.due > 0 ? 'text-ink font-medium' : 'text-positive'}`}>
+                    {s.due > 0 ? formatINR(s.due) : 'Settled'}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
-
-          <div className="pt-4 border-t border-stone-100 flex items-center gap-2">
-            <Link to="/expenses" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              + Expense
-            </Link>
-            <Link to="/salaries" className="flex-1 text-center rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium py-2 transition-colors">
-              Salaries
-            </Link>
-          </div>
-        </section>
+        </LedgerCard>
       </div>
     </div>
   );

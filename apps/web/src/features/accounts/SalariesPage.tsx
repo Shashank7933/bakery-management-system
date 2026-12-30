@@ -436,12 +436,12 @@ export function SalariesPage() {
                   <tr key={p.id} className={isDelivered ? 'bg-emerald-50/30 hover:bg-emerald-50/50' : 'hover:bg-stone-50'}>
                     <td className="px-4 py-3">
                       <p className="font-semibold text-stone-900">{p.full_name ?? 'Unnamed'}</p>
-                      <p className="text-[11px] text-stone-500">{ROLE_META[p.role]?.label ?? p.role}</p>
+                      <p className="text-xs text-stone-500">{ROLE_META[p.role]?.label ?? p.role}</p>
                     </td>
                     <td className="px-3 py-3 text-right">
                       <p className="font-medium text-stone-900">{formatINR(net)}</p>
                       {hasAdjustment && r && (
-                        <p className="text-[10px] text-stone-400">
+                        <p className="text-xs text-stone-400">
                           {formatINR(Number(r.base_salary))}
                           {Number(r.bonus) > 0 ? ` +${formatINR(Number(r.bonus))}` : ''}
                           {Number(r.deductions) > 0 ? ` −${formatINR(Number(r.deductions))}` : ''}
@@ -459,26 +459,26 @@ export function SalariesPage() {
                     <td className="px-3 py-3">
                       {isDelivered && r ? (
                         <div className="space-y-0.5" title={r.updated_by_name ? `Marked by ${r.updated_by_name}` : undefined}>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
                             <Check className="w-3 h-3" /> Delivered
                           </span>
-                          <p className="text-[10px] text-stone-500 pl-0.5">
+                          <p className="text-xs text-stone-500 pl-0.5">
                             {formatShortDate(r.paid_on) || 'Paid'} · {methodLabel(r.payment_method)}
                           </p>
                         </div>
                       ) : r?.status === 'partial' ? (
                         <div className="space-y-0.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">
                             Partial
                           </span>
-                          <p className="text-[10px] text-stone-400 pl-0.5">{methodLabel(r.payment_method)}</p>
+                          <p className="text-xs text-stone-400 pl-0.5">{methodLabel(r.payment_method)}</p>
                         </div>
                       ) : r ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
                           Pending
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-stone-100 text-stone-500">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-500">
                           Not Set
                         </span>
                       )}
@@ -491,7 +491,7 @@ export function SalariesPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleMarkDelivered(p)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-2.5 py-1 text-[11px] font-medium transition-colors"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-2.5 py-1 text-xs font-medium transition-colors"
                             >
                               <Check className="w-3 h-3" />
                               {isBusy ? 'Saving...' : 'Mark Delivered'}
@@ -503,7 +503,7 @@ export function SalariesPage() {
                               disabled={isBusy}
                               onClick={() => handleRevertDelivered(p)}
                               title="Undo delivered status"
-                              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 disabled:opacity-50 px-2 py-1 text-[11px] font-medium text-stone-600 transition-colors"
+                              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 disabled:opacity-50 px-2 py-1 text-xs font-medium text-stone-600 transition-colors"
                             >
                               <RotateCcw className="w-3 h-3" />
                               Undo
@@ -512,7 +512,7 @@ export function SalariesPage() {
                           <button
                             type="button"
                             onClick={() => openEditor(p)}
-                            className="rounded-lg border border-stone-300 bg-white hover:bg-stone-100 px-3 py-1 text-[11px] font-medium text-stone-800"
+                            className="rounded-lg border border-stone-300 bg-white hover:bg-stone-100 px-3 py-1 text-xs font-medium text-stone-800"
                           >
                             {r ? 'Edit' : 'Set Salary'}
                           </button>
@@ -529,7 +529,7 @@ export function SalariesPage() {
 
       {editingProfile && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-lg overflow-hidden">
+          <div className="bg-white rounded-2xl border border-stone-200 w-full max-w-md shadow-modal overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
               <h2 className="font-semibold text-stone-900">
                 Payroll ({payMonth}) — {editingProfile.full_name}
