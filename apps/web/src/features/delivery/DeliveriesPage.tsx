@@ -633,8 +633,8 @@ export function DeliveriesPage() {
 
               return (
                 <div key={o.id} className="bg-white border border-stone-200/80 rounded-2xl p-5 flex flex-col gap-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-mono text-stone-400">{orderCode(o.id)}</span>
                         <h3 className="text-sm font-semibold text-stone-900">{o.customer_name}</h3>

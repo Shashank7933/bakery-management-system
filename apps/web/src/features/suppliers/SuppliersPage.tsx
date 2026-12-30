@@ -454,15 +454,15 @@ export function SuppliersPage() {
                     No batches linked to this supplier yet. Select them during <strong>Stock In</strong> in Pantry.
                   </p>
                 ) : (
-                  <div className="border border-stone-200 rounded-xl overflow-hidden">
-                    <table className="w-full text-sm text-left">
+                  <div className="border border-stone-200 rounded-xl overflow-x-auto">
+                    <table className="w-full text-xs text-left">
                       <thead className="bg-stone-50 border-b border-stone-200 text-xs text-stone-600">
                         <tr>
-                          <th className="px-3 py-2.5 font-medium">Ingredient</th>
-                          <th className="px-3 py-2.5 font-medium">Received</th>
-                          <th className="px-3 py-2.5 font-medium">Expiry</th>
-                          <th className="px-3 py-2.5 font-medium">Qty</th>
-                          <th className="px-3 py-2.5 font-medium text-right">Line Cost</th>
+                          <th className="px-2.5 py-2 font-medium">Ingredient</th>
+                          <th className="px-2.5 py-2 font-medium whitespace-nowrap">Received</th>
+                          <th className="px-2.5 py-2 font-medium whitespace-nowrap">Expiry</th>
+                          <th className="px-2.5 py-2 font-medium whitespace-nowrap">Qty</th>
+                          <th className="px-2.5 py-2 font-medium text-right whitespace-nowrap">Line Cost</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-stone-100">
@@ -476,16 +476,16 @@ export function SuppliersPage() {
                               : null;
                           return (
                             <tr key={b.id} className="hover:bg-stone-50">
-                              <td className="px-3 py-2 font-medium text-stone-900">
+                              <td className="px-2.5 py-2 font-medium text-stone-900 whitespace-nowrap">
                                 {b.ingredients?.name ?? 'Ingredient'}
-                                <span className="ml-1.5 text-xs font-normal text-stone-400">#{b.id}</span>
+                                <span className="ml-1 text-xs font-mono font-normal text-stone-400">#{b.id}</span>
                               </td>
-                              <td className="px-3 py-2 text-stone-600 whitespace-nowrap">{b.received_on}</td>
-                              <td className="px-3 py-2 text-stone-600 whitespace-nowrap">{b.expires_on ?? '—'}</td>
-                              <td className="px-3 py-2 text-stone-700 whitespace-nowrap">
+                              <td className="px-2.5 py-2 text-stone-600 font-mono whitespace-nowrap">{b.received_on}</td>
+                              <td className="px-2.5 py-2 text-stone-600 font-mono whitespace-nowrap">{b.expires_on ?? '—'}</td>
+                              <td className="px-2.5 py-2 text-stone-700 font-mono whitespace-nowrap">
                                 {qty > 0 && b.ingredients ? formatQuantity(qty, b.ingredients.unit) : '—'}
                               </td>
-                              <td className="px-3 py-2 text-right font-medium text-stone-900 whitespace-nowrap">
+                              <td className="px-2.5 py-2 text-right font-mono font-medium text-stone-900 whitespace-nowrap">
                                 {cost !== null ? formatINR(cost) : '—'}
                               </td>
                             </tr>

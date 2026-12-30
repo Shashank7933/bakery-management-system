@@ -385,7 +385,7 @@ export function ReportsPage() {
         name,
         ...v,
         unsold: Math.max(0, v.baked - v.sold),
-        pct: v.baked > 0 ? Math.min(100, Math.round((v.sold / v.baked) * 100)) : v.sold > 0 ? 100 : 0,
+        pct: v.baked > 0 ? Math.min(100, Math.round((v.sold / v.baked) * 100)) : null,
       }))
       .sort((a, b) => b.revenue - a.revenue || b.baked - a.baked);
 
@@ -677,10 +677,14 @@ export function ReportsPage() {
                           <td className="px-3 py-2.5 text-right font-semibold text-emerald-700">{r.sold}</td>
                           <td className="px-3 py-2.5 text-right text-stone-500">{r.unsold}</td>
                           <td className="px-3 py-2.5">
-                            <div className="flex items-center gap-2">
-                              <div className="w-16 h-1.5 rounded-full bg-stone-100 overflow-hidden"><div className="h-full rounded-full bg-bakery-500" style={{ width: `${r.pct}%` }} /></div>
-                              <span className="font-medium text-stone-700">{r.pct}%</span>
-                            </div>
+                            {r.pct === null ? (
+                              <span className="text-xs font-mono text-stone-400">—</span>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <div className="w-16 h-1.5 rounded-full bg-stone-100 overflow-hidden"><div className="h-full rounded-full bg-bakery-500" style={{ width: `${r.pct}%` }} /></div>
+                                <span className="font-mono font-medium text-stone-700">{r.pct}%</span>
+                              </div>
+                            )}
                           </td>
                           <td className="px-4 py-2.5 text-right font-semibold text-stone-900">{formatINR(r.revenue)}</td>
                         </tr>

@@ -143,7 +143,7 @@ export function AdminDashboard() {
       supabase.from('production').select('batches_made, made_at').order('made_at', { ascending: false }).limit(50),
       supabase.from('hygiene_checks').select('status').eq('check_date', todayStr),
       supabase.from('batches').select('supplier_id, cost_per_unit, stock_movements(quantity, reason)'),
-      supabase.from('supplier_payments').select('amount'),
+      supabase.from('supplier_payments').select('supplier_id, amount'),
       supabase.from('salary_records').select('status').eq('pay_month', payMonth),
       supabase.from('profiles').select('id', { count: 'exact', head: true }),
     ]);
@@ -176,15 +176,23 @@ export function AdminDashboard() {
     setQaChecksToday(hygRows.length);
     setQaFailsToday(hygRows.filter((r) => r.status === 'fail').length);
 
-    const purchasedTotal = ((batRes.data ?? []) as unknown as BatchSpendRow[]).reduce((sum, b) => {
-      if (b.supplier_id === null || b.cost_per_unit === null) return sum;
+    const purchasedBySup = new Map<number, number>();
+    for (const b of (batRes.data ?? []) as unknown as BatchSpendRow[]) {
+      if (b.supplier_id === null || b.cost_per_unit === null) continue;
       const qty = (b.stock_movements ?? [])
         .filter((m) => m.reason === 'purchase' && m.quantity > 0)
         .reduce((s, m) => s + Number(m.quantity), 0);
-      return sum + qty * Number(b.cost_per_unit);
-    }, 0);
-    const paidTotal = ((supPayRes.data ?? []) as { amount: number }[]).reduce((s, p) => s + Number(p.amount), 0);
-    setSupplierDue(Math.max(0, purchasedTotal - paidTotal));
+      purchasedBySup.set(b.supplier_id, (purchasedBySup.get(b.supplier_id) ?? 0) + qty * Number(b.cost_per_unit));
+    }
+    const paidBySup = new Map<number, number>();
+    for (const p of (supPayRes.data ?? []) as { supplier_id: number; amount: number }[]) {
+      paidBySup.set(p.supplier_id, (paidBySup.get(p.supplier_id) ?? 0) + Number(p.amount));
+    }
+    let dueSum = 0;
+    for (const [supId, purchased] of purchasedBySup.entries()) {
+      dueSum += Math.max(0, purchased - (paidBySup.get(supId) ?? 0));
+    }
+    setSupplierDue(dueSum);
 
     const sals = (salRes.data ?? []) as { status: string }[];
     setSalaryPaidCount(sals.filter((s) => s.status === 'paid').length);

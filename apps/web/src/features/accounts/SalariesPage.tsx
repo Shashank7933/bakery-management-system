@@ -423,10 +423,10 @@ export function SalariesPage() {
                       <p className="font-semibold text-stone-900">{p.full_name ?? 'Unnamed'}</p>
                       <p className="text-xs text-stone-500">{ROLE_META[p.role]?.label ?? p.role}</p>
                     </td>
-                    <td className="px-3 py-3 text-right">
-                      <p className="font-medium text-stone-900">{formatINR(net)}</p>
+                    <td className="px-3 py-3 text-right whitespace-nowrap">
+                      <p className="font-mono font-medium text-stone-900">{formatINR(net)}</p>
                       {hasAdjustment && r && (
-                        <p className="text-xs text-stone-400">
+                        <p className="text-xs font-mono text-stone-400 whitespace-nowrap">
                           {formatINR(Number(r.base_salary))}
                           {Number(r.bonus) > 0 ? ` +${formatINR(Number(r.bonus))}` : ''}
                           {Number(r.deductions) > 0 ? ` −${formatINR(Number(r.deductions))}` : ''}
@@ -476,7 +476,7 @@ export function SalariesPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleMarkDelivered(p)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-2.5 py-1 text-xs font-medium transition-colors"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-2.5 py-1 text-xs font-medium whitespace-nowrap ledger-press"
                             >
                               <Check className="w-3 h-3" />
                               {isBusy ? 'Saving...' : 'Mark Delivered'}

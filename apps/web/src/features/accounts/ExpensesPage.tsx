@@ -318,7 +318,7 @@ export function ExpensesPage() {
         </div>
       </div>
 
-      <div className="bg-white border border-stone-200 rounded-2xl flex-1 min-h-0 overflow-y-auto">
+      <div className="bg-surface border border-line rounded-2xl flex-1 min-h-0 overflow-auto shadow-card">
         {loading ? (
           <div className="p-8 text-sm text-stone-500">Loading expenses...</div>
         ) : filtered.length === 0 ? (
@@ -328,21 +328,21 @@ export function ExpensesPage() {
                 ? 'No expenses match this filter yet. Department managers (Pantry, Kitchen, Quality, Counter, Delivery) can submit expenses right from their portal.'
                 : 'You have not submitted any expenses yet.'}
             </p>
-            <button type="button" onClick={() => setShowModal(true)} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3.5 py-2">
+            <button type="button" onClick={() => setShowModal(true)} className="inline-flex items-center gap-1 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium px-3.5 py-2">
               <Plus className="w-3.5 h-3.5" /> {canManageAccounts ? 'Add first expense' : 'Submit first expense'}
             </button>
           </div>
         ) : (
           <table className="w-full text-xs text-left">
-            <thead className="bg-stone-50 border-b border-stone-200 text-stone-500 sticky top-0">
+            <thead className="bg-stone-50 border-b border-stone-200 text-stone-500 sticky top-0 z-10">
               <tr>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Expense</th>
-                <th className="px-3 py-3 font-medium">Dept / By</th>
-                <th className="px-3 py-3 font-medium">Category</th>
-                <th className="px-3 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium text-right">Amount</th>
-                {canManageAccounts && <th className="px-4 py-3 font-medium text-right">Action</th>}
+                <th className="px-3 py-2.5 font-medium whitespace-nowrap">Date</th>
+                <th className="px-3 py-2.5 font-medium min-w-[180px]">Expense</th>
+                <th className="px-2.5 py-2.5 font-medium whitespace-nowrap">Dept / by</th>
+                <th className="px-2.5 py-2.5 font-medium whitespace-nowrap">Category</th>
+                <th className="px-2.5 py-2.5 font-medium whitespace-nowrap">Status</th>
+                <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap">Amount</th>
+                {canManageAccounts && <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap">Action</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -350,34 +350,34 @@ export function ExpensesPage() {
                 const st = STATUS_STYLE[r.approval_status];
                 return (
                   <tr key={r.id} className="hover:bg-stone-50">
-                    <td className="px-4 py-3 text-stone-600 whitespace-nowrap">{r.expense_date}</td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-stone-900">{r.title}</p>
+                    <td className="px-3 py-2.5 text-stone-600 whitespace-nowrap font-mono">{r.expense_date}</td>
+                    <td className="px-3 py-2.5 min-w-[180px]">
+                      <p className="font-medium text-stone-900 leading-snug">{r.title}</p>
                       <p className="text-xs text-stone-500">
-                        {r.vendor_name ?? '—'}{r.reference_no ? ` · Ref: ${r.reference_no}` : ''} · {r.payment_method.toUpperCase()}
+                        {r.vendor_name ?? '—'}{r.reference_no ? ` · ${r.reference_no}` : ''} · {r.payment_method.toUpperCase()}
                       </p>
                     </td>
-                    <td className="px-3 py-3">
-                      <span className="px-2 py-0.5 rounded-full bg-bakery-100 text-bakery-900 font-medium text-xs uppercase">
+                    <td className="px-2.5 py-2.5 whitespace-nowrap">
+                      <span className="ticket-chip">
                         {getRoleShort(r.submitted_by_role)}
                       </span>
-                      <p className="text-xs text-stone-500 mt-0.5">{r.logged_by_name ?? '—'}</p>
+                      <p className="text-xs text-stone-500 mt-0.5 truncate max-w-[130px]">{r.logged_by_name ?? '—'}</p>
                     </td>
-                    <td className="px-3 py-3">
-                      <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 font-medium whitespace-nowrap">
+                    <td className="px-2.5 py-2.5 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 font-medium whitespace-nowrap">
                         {CAT_LABELS[r.category]}
                       </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${st.style}`}>
+                    <td className="px-2.5 py-2.5 whitespace-nowrap">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${st.style}`}>
                         {st.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-stone-900 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-right font-mono font-medium text-stone-900 whitespace-nowrap">
                       {formatINR(r.amount)}
                     </td>
                     {canManageAccounts && (
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
                         {r.approval_status === 'pending' ? (
                           <div className="inline-flex items-center gap-1">
                             <button
