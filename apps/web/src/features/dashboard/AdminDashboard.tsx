@@ -17,6 +17,7 @@ import {
   StatTile,
   TicketChip,
 } from '@/components/ui/Ledger';
+import { AnimatedNumber } from '@/components/ui/Motion';
 import { supabase } from '@/lib/supabase';
 
 interface SecuritySnapshot {
@@ -283,14 +284,14 @@ export function AdminDashboard() {
         />
         <StatTile
           label="Action needed"
-          value={metrics.totalApprovals}
+          value={<AnimatedNumber value={metrics.totalApprovals} />}
           meta={metrics.totalApprovals > 0 ? 'Pending queues & issues' : 'All queues clear'}
           tone={metrics.totalApprovals > 0 ? 'warning' : 'positive'}
           to="/bake-requests"
         />
         <StatTile
           label="Net profit (month to date)"
-          value={formatINR(net)}
+          value={<AnimatedNumber value={net} format={formatINR} />}
           meta={`In ${formatINR(mtdPnl?.revenue ?? 0)} · Out ${formatINR(metrics.outflow)}`}
           tone={net >= 0 ? 'positive' : 'negative'}
           to="/reports"

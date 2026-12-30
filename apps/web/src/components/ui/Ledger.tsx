@@ -202,13 +202,13 @@ export function LedgerCard({
 }
 
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 text-white text-[13px] font-medium h-9 px-4 whitespace-nowrap transition-colors active:scale-[0.98]';
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 text-white text-[13px] font-medium h-9 px-4 whitespace-nowrap ledger-press';
 
 export const btnInk =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-ink hover:bg-ink-secondary disabled:opacity-40 text-white text-[13px] font-medium h-9 px-4 whitespace-nowrap transition-colors active:scale-[0.98]';
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-ink hover:bg-ink-secondary disabled:opacity-40 text-white text-[13px] font-medium h-9 px-4 whitespace-nowrap ledger-press';
 
 export const btnSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface hover:bg-raised disabled:opacity-40 text-ink text-[13px] font-medium h-9 px-3.5 whitespace-nowrap transition-colors active:scale-[0.98]';
+  'inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface hover:bg-raised disabled:opacity-40 text-ink text-[13px] font-medium h-9 px-3.5 whitespace-nowrap ledger-press';
 
 export const btnIcon =
-  'inline-flex items-center justify-center rounded-lg border border-line-strong bg-surface hover:bg-raised disabled:opacity-40 text-ink-secondary hover:text-ink w-9 h-9 shrink-0 transition-colors active:scale-[0.98]';
+  'inline-flex items-center justify-center rounded-lg border border-line-strong bg-surface hover:bg-raised disabled:opacity-40 text-ink-secondary hover:text-ink w-9 h-9 shrink-0 ledger-press';

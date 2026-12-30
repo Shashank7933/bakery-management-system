@@ -26,6 +26,7 @@ import {
   type UserRole,
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { SlidingTabs } from '@/components/ui/Motion';
 import { supabase } from '@/lib/supabase';
 
 type RangeKey = 'today' | '7d' | '30d' | 'month' | 'all' | 'custom';
@@ -169,6 +170,7 @@ function getRoleShort(roleStr: string | null): string {
 export function ReportsPage() {
   const { canManageAccounts, canViewSales } = useAuth();
   const [tab, setTab] = useState<ReportTab>(canManageAccounts ? 'pnl' : canViewSales ? 'sales' : 'production');
+  const [tabDir, setTabDir] = useState<'left' | 'right'>('right');
   const [range, setRange] = useState<RangeKey>('month');
   const [customStart, setCustomStart] = useState(() => {
     const d = new Date();
@@ -560,21 +562,27 @@ export function ReportsPage() {
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="inline-flex flex-wrap rounded-xl border border-stone-200 bg-white p-1 print:hidden">
-        {availableTabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-              tab === id ? 'bg-bakery-100 text-bakery-900' : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <Icon className="w-3.5 h-3.5" /> {label}
-          </button>
-        ))}
+      {/* Tabs with sliding active indicator + directional panel slide */}
+      <div className="print:hidden">
+        <SlidingTabs
+          tabs={availableTabs.map(({ id, label, icon: Icon }) => ({
+            id,
+            label: (
+              <>
+                <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                <span>{label}</span>
+              </>
+            ),
+          }))}
+          activeId={tab}
+          onChange={(nextId, dir) => {
+            setTabDir(dir);
+            setTab(nextId);
+          }}
+        />
       </div>
+
+      <div key={tab} className={`space-y-4 ${tabDir === 'left' ? 'ledger-slide-left' : 'ledger-slide-right'}`}>
 
       {/* TAB 1: P&L Overview */}
       {tab === 'pnl' && canManageAccounts && (
@@ -879,6 +887,7 @@ export function ReportsPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

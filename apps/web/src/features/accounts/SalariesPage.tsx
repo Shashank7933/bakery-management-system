@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ROLE_META, type Profile, type SalaryRecord, type SalaryStatus } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { AnimatedNumber, SlidingTabs, UndoToast } from '@/components/ui/Motion';
 import { supabase } from '@/lib/supabase';
 
 type FilterTab = 'all' | 'pending' | 'delivered';
@@ -318,48 +319,43 @@ export function SalariesPage() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
-        <div className="bg-white border border-stone-200 rounded-xl p-3.5">
-          <p className="text-xs text-stone-500">Monthly Payroll ({payMonth})</p>
-          <p className="text-2xl font-semibold text-stone-900 mt-1">{formatINR(stats.totalGross)}</p>
+        <div className="bg-surface border border-line rounded-xl p-3.5 shadow-card">
+          <p className="text-xs text-ink-muted">Monthly payroll ({payMonth})</p>
+          <p className="text-2xl font-medium text-ink mt-1">
+            <AnimatedNumber value={stats.totalGross} format={formatINR} />
+          </p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-xl p-3.5">
-          <p className="text-xs text-stone-500">Delivered / Paid Out</p>
-          <p className="text-2xl font-semibold text-emerald-700 mt-1">{formatINR(stats.totalDelivered)}</p>
+        <div className="bg-surface border border-line rounded-xl p-3.5 shadow-card">
+          <p className="text-xs text-ink-muted">Delivered / paid out</p>
+          <p className="text-2xl font-medium text-positive mt-1">
+            <AnimatedNumber value={stats.totalDelivered} format={formatINR} />
+          </p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-xl p-3.5">
-          <p className="text-xs text-stone-500">Balance Due</p>
-          <p className={`text-2xl font-semibold mt-1 ${stats.totalDue > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>{formatINR(stats.totalDue)}</p>
+        <div className="bg-surface border border-line rounded-xl p-3.5 shadow-card">
+          <p className="text-xs text-ink-muted">Balance due</p>
+          <p className={`text-2xl font-medium mt-1 ${stats.totalDue > 0 ? 'text-warning' : 'text-positive'}`}>
+            <AnimatedNumber value={stats.totalDue} format={formatINR} />
+          </p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-xl p-3.5">
-          <p className="text-xs text-stone-500">Salaries Delivered</p>
-          <p className="text-2xl font-semibold text-emerald-700 mt-1">{stats.deliveredCount} / {profiles.length}</p>
+        <div className="bg-surface border border-line rounded-xl p-3.5 shadow-card">
+          <p className="text-xs text-ink-muted">Salaries delivered</p>
+          <p className="text-2xl font-medium text-positive mt-1 tabular-nums">
+            <AnimatedNumber value={stats.deliveredCount} format={(n) => String(Math.round(n))} /> / {profiles.length}
+          </p>
         </div>
       </div>
 
-      {/* Filter Pills + Bulk Action */}
+      {/* Filter Pills (sliding indicator) + Bulk Action */}
       <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="inline-flex items-center gap-1 bg-stone-100 p-1 rounded-xl">
-          {(
-            [
-              { id: 'all', label: `All (${profiles.length})` },
-              { id: 'pending', label: `Pending (${stats.pendingCount})` },
-              { id: 'delivered', label: `Delivered (${stats.deliveredCount})` },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                filter === tab.id
-                  ? 'bg-white text-stone-900 shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <SlidingTabs
+          tabs={[
+            { id: 'all', label: `All (${profiles.length})` },
+            { id: 'pending', label: `Pending (${stats.pendingCount})` },
+            { id: 'delivered', label: `Delivered (${stats.deliveredCount})` },
+          ]}
+          activeId={filter}
+          onChange={(nextId) => setFilter(nextId)}
+        />
 
         {canManageAccounts && pendingReadyRows.length > 0 && (
           <button
@@ -375,26 +371,15 @@ export function SalariesPage() {
       </div>
 
       {notice && (
-        <div className="shrink-0 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2 text-xs text-emerald-900 flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-            {notice.text}
-          </span>
-          <div className="flex items-center gap-3 shrink-0">
-            {notice.undoProfile && (
-              <button
-                type="button"
-                onClick={() => handleRevertDelivered(notice.undoProfile!, notice.undoPrevStatus)}
-                className="font-semibold underline hover:text-emerald-700"
-              >
-                Undo
-              </button>
-            )}
-            <button type="button" onClick={() => setNotice(null)} className="font-medium hover:underline">
-              Dismiss
-            </button>
-          </div>
-        </div>
+        <UndoToast
+          message={notice.text}
+          onUndo={
+            notice.undoProfile
+              ? () => handleRevertDelivered(notice.undoProfile!, notice.undoPrevStatus)
+              : undefined
+          }
+          onDismiss={() => setNotice(null)}
+        />
       )}
       {error && (
         <div className="shrink-0 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs text-red-800 inline-flex items-center gap-2">

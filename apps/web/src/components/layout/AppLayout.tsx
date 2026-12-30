@@ -6,7 +6,6 @@ import {
   BookOpen,
   Building2,
   Calculator,
-  ChevronDown,
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
@@ -32,6 +31,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { canAccessRoute, ROLE_META, type AppRouteKey } from '@bakery/shared';
+import { Accordion, MorphIcon } from '@/components/ui/Motion';
 import { useAuth } from '@/features/auth/AuthContext';
 
 interface NavItem {
@@ -148,19 +148,21 @@ export function AppLayout() {
                   <div key={grp.id} className="mt-5">
                     <button
                       type="button"
+                      aria-expanded={isOpen}
                       onClick={() => setOpenGroups((prev) => ({ ...prev, [grp.id]: !isOpen }))}
-                      className="w-full h-7 flex items-center justify-between px-3 text-xs font-medium text-ink-muted hover:text-ink transition-colors"
+                      className="w-full h-7 flex items-center justify-between px-3 text-xs font-medium text-ink-muted hover:text-ink transition-colors ledger-press"
                     >
                       <span>{grp.label}</span>
-                      {isOpen ? (
-                        <ChevronDown className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-                      ) : (
-                        <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-                      )}
+                      <MorphIcon
+                        active={isOpen}
+                        rotate
+                        className="w-3.5 h-3.5"
+                        first={<ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />}
+                      />
                     </button>
-                    {isOpen && (
+                    <Accordion open={isOpen}>
                       <div className="space-y-0.5 mt-1">{groupItems.map(renderNavLink)}</div>
-                    )}
+                    </Accordion>
                   </div>
                 );
               })}

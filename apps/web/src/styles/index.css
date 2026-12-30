@@ -122,6 +122,110 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Ledger micro-interactions (interruptible, GPU-friendly, zero glow) */
+.ledger-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-ledger);
+}
+
+.ledger-accordion[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.ledger-accordion-inner {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-ledger);
+}
+
+.ledger-accordion[data-open='true'] > .ledger-accordion-inner {
+  opacity: 1;
+}
+
+@keyframes ledger-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ledger-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ledger-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ledger-undo-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.ledger-slide-right {
+  animation: ledger-slide-from-right 200ms var(--ease-ledger) both;
+}
+
+.ledger-slide-left {
+  animation: ledger-slide-from-left 200ms var(--ease-ledger) both;
+}
+
+.ledger-toast-in {
+  animation: ledger-toast-in 220ms var(--ease-ledger) both;
+}
+
+.ledger-undo-bar {
+  transform-origin: left center;
+  animation: ledger-undo-shrink var(--undo-duration, 6000ms) linear forwards;
+}
+
+.ledger-press {
+  transition:
+    transform 120ms var(--ease-ledger),
+    background-color 150ms var(--ease-ledger),
+    border-color 150ms var(--ease-ledger),
+    color 150ms var(--ease-ledger),
+    opacity 150ms var(--ease-ledger);
+}
+
+.ledger-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @page thermal-receipt {
   size: 80mm auto;
   margin: 4mm;

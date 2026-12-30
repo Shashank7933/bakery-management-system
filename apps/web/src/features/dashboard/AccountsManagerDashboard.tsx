@@ -16,6 +16,7 @@ import {
   StatTile,
   TicketChip,
 } from '@/components/ui/Ledger';
+import { AnimatedNumber } from '@/components/ui/Motion';
 import { supabase } from '@/lib/supabase';
 
 interface PnlSummary {
@@ -200,26 +201,26 @@ export function AccountsManagerDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatTile
           label="Net profit (month to date)"
-          value={formatINR(net)}
+          value={<AnimatedNumber value={net} format={formatINR} />}
           meta={`In ${formatINR(mtdPnl?.revenue ?? 0)} · Out ${formatINR(totalOutflow)}`}
           tone={net >= 0 ? 'positive' : 'negative'}
         />
         <StatTile
           label="Today's sales"
-          value={formatINR(todayPnl?.revenue ?? 0)}
+          value={<AnimatedNumber value={todayPnl?.revenue ?? 0} format={formatINR} />}
           meta={`${todayPnl?.bills ?? 0} bill${todayPnl?.bills === 1 ? '' : 's'} · ${formatINR(mtdPnl?.revenue ?? 0)} month to date`}
           to="/my-sales"
         />
         <StatTile
           label="Pending expenses"
-          value={pendingExpenses.length}
+          value={<AnimatedNumber value={pendingExpenses.length} />}
           meta={pendingExpenses.length > 0 ? `${formatINR(mtdPnl?.pending_expenses ?? 0)} awaiting review` : 'All caught up'}
           tone={pendingExpenses.length > 0 ? 'warning' : 'neutral'}
           to="/expenses"
         />
         <StatTile
           label="Supplier dues"
-          value={formatINR(totalSupplierDue)}
+          value={<AnimatedNumber value={totalSupplierDue} format={formatINR} />}
           meta={`${payables.filter((p) => p.due > 0).length} vendor${payables.filter((p) => p.due > 0).length === 1 ? '' : 's'} payable`}
           tone={totalSupplierDue > 0 ? 'neutral' : 'positive'}
           to="/suppliers"

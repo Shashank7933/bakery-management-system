@@ -10,6 +10,7 @@ import {
   StatTile,
   TicketChip,
 } from '@/components/ui/Ledger';
+import { AnimatedNumber } from '@/components/ui/Motion';
 import { supabase } from '@/lib/supabase';
 
 interface PnlSummary {
@@ -207,14 +208,14 @@ export function OwnerDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatTile
           label="Net profit (month to date)"
-          value={formatINR(net)}
+          value={<AnimatedNumber value={net} format={formatINR} />}
           meta={`In ${formatINR(metrics.totalInflow)} · Out ${formatINR(metrics.outflow)}`}
           tone={net >= 0 ? 'positive' : 'negative'}
           to="/reports"
         />
         <StatTile
           label="Today's sales"
-          value={formatINR(todayPnl?.revenue ?? 0)}
+          value={<AnimatedNumber value={todayPnl?.revenue ?? 0} format={formatINR} />}
           meta={`${todayPnl?.bills ?? 0} bill${todayPnl?.bills === 1 ? '' : 's'} · ${formatINR(metrics.totalInflow)} month to date`}
           to="/my-sales"
         />
@@ -227,7 +228,7 @@ export function OwnerDashboard() {
         />
         <StatTile
           label="Open issues"
-          value={metrics.openIssues}
+          value={<AnimatedNumber value={metrics.openIssues} />}
           meta={`${openComplaints} complaints · ${pendingExpenses} expenses`}
           tone={metrics.openIssues > 0 ? 'warning' : 'positive'}
           to="/complaints"

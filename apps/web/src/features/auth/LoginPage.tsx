@@ -25,6 +25,7 @@ import {
   type UserRole,
 } from '@bakery/shared';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { MorphIcon } from '@/components/ui/Motion';
 import { useAuth } from './AuthContext';
 
 const roleIcons: Record<UserRole, typeof Crown> = {
@@ -172,13 +173,14 @@ export function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink transition-colors"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink transition-colors ledger-press"
                   >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" strokeWidth={1.5} />
-                    ) : (
-                      <Eye className="w-4 h-4" strokeWidth={1.5} />
-                    )}
+                    <MorphIcon
+                      active={showPassword}
+                      className="w-4 h-4"
+                      first={<Eye className="w-4 h-4" strokeWidth={1.5} />}
+                      second={<EyeOff className="w-4 h-4" strokeWidth={1.5} />}
+                    />
                   </button>
                 </div>
               </div>
