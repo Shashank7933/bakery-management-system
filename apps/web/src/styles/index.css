@@ -215,6 +215,19 @@
   transform: scale(0.98);
 }
 
+@keyframes ledger-skeleton-fade {
+  0%, 100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.ledger-skeleton {
+  animation: ledger-skeleton-fade 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

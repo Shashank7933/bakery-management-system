@@ -27,6 +27,7 @@ import {
   type ProductCategory,
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { DashboardSkeleton } from '@/components/ui/Skeleton';
 import { supabase } from '@/lib/supabase';
 const AccountsManagerDashboard = lazy(() => import('./AccountsManagerDashboard').then((m) => ({ default: m.AccountsManagerDashboard })));
 const AdminDashboard = lazy(() => import('./AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
@@ -99,11 +100,7 @@ function isToday(iso: string): boolean {
 }
 
 function DashboardFallback() {
-  return (
-    <div className="min-h-[40vh] flex items-center justify-center text-sm text-ink-muted">
-      Loading dashboard...
-    </div>
-  );
+  return <DashboardSkeleton />;
 }
 
 export function DashboardPage() {

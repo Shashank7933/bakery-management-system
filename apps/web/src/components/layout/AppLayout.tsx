@@ -13,6 +13,7 @@ import {
   FileCheck2,
   Flame,
   Gauge,
+  History,
   LayoutDashboard,
   LogOut,
   MessageSquareWarning,
@@ -69,6 +70,7 @@ const navItems: NavItem[] = [
   { key: 'allergens', to: '/allergens', label: 'Allergens & Labels', icon: Tag, group: 'quality' },
   { key: 'compliance', to: '/compliance', label: 'FSSAI Compliance', icon: FileCheck2, group: 'quality' },
   { key: 'complaints', to: '/complaints', label: 'Complaints', icon: MessageSquareWarning, group: 'quality' },
+  { key: 'audit_log', to: '/audit-log', label: 'Audit Log', icon: History, group: 'quality' },
   { key: 'settings', to: '/settings', label: 'Settings', icon: Settings, group: 'quality' },
 ];
 

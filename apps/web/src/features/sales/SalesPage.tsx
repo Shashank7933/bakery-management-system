@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { FinishedStockRow, PaymentMethod, ProductCategory } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { supabase } from '@/lib/supabase';
 import { CashClosingTab } from './CashClosingTab';
 import { ThermalReceiptPrint } from './ReceiptPrint';
@@ -123,14 +124,17 @@ export function SalesPage() {
     loadData();
   }, [loadData]);
 
+  const debouncedSearch = useDebouncedValue(search, 160);
+  const submitInFlightRef = useRef(false);
+
   const filteredProducts = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return displayStock.filter((p) => {
       if (categoryFilter !== 'all' && p.category !== categoryFilter) return false;
       if (q && !p.name.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [displayStock, categoryFilter, search]);
+  }, [displayStock, categoryFilter, debouncedSearch]);
 
   const onDisplayTotal = useMemo(
     () => displayStock.reduce((sum, row) => sum + Math.max(0, Number(row.on_display)), 0),
@@ -268,7 +272,7 @@ export function SalesPage() {
   }
 
   async function handleCompleteSale() {
-    if (!supabase) return;
+    if (!supabase || submitInFlightRef.current) return;
     const activeLines = cart.filter((l) => l.quantity > 0);
     if (activeLines.length === 0) {
       setError('Add at least one item with quantity greater than 0.');
@@ -279,6 +283,7 @@ export function SalesPage() {
       return;
     }
 
+    submitInFlightRef.current = true;
     setSubmitting(true);
     setError(null);
     setNotice(null);
@@ -298,6 +303,7 @@ export function SalesPage() {
       p_amount_received: paymentMethod === 'cash' ? parsedCashReceived : null,
     });
 
+    submitInFlightRef.current = false;
     setSubmitting(false);
 
     if (rpcError) {

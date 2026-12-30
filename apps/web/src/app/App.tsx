@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { canAccessRoute, type AppRouteKey } from '@bakery/shared';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { DashboardSkeleton, PageSkeleton } from '@/components/ui/Skeleton';
 import { AccessPendingPage } from '@/features/auth/AccessPendingPage';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -31,17 +32,14 @@ const HygieneChecksPage = lazy(() => import('@/features/quality/HygieneChecksPag
 const RecipeApprovalsPage = lazy(() => import('@/features/recipes/RecipeApprovalsPage').then((m) => ({ default: m.RecipeApprovalsPage })));
 const RecipesPage = lazy(() => import('@/features/recipes/RecipesPage').then((m) => ({ default: m.RecipesPage })));
 const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const AuditLogPage = lazy(() => import('@/features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
 const MySalesPage = lazy(() => import('@/features/sales/MySalesPage').then((m) => ({ default: m.MySalesPage })));
 const SalesPage = lazy(() => import('@/features/sales/SalesPage').then((m) => ({ default: m.SalesPage })));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const SuppliersPage = lazy(() => import('@/features/suppliers/SuppliersPage').then((m) => ({ default: m.SuppliersPage })));
 
 function PageLoader() {
-  return (
-    <div className="min-h-[40vh] flex items-center justify-center text-sm text-ink-muted">
-      Loading view...
-    </div>
-  );
+  return <PageSkeleton />;
 }
 
 function RoleRoute({ routeKey, children }: { routeKey: AppRouteKey; children: ReactNode }) {
@@ -57,8 +55,8 @@ function AuthenticatedApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center text-sm text-ink-muted">
-        Checking session...
+      <div className="min-h-screen bg-canvas p-6 lg:p-10 max-w-[1440px] mx-auto">
+        <DashboardSkeleton />
       </div>
     );
   }
@@ -86,7 +84,7 @@ function AuthenticatedApp() {
         <Route
           path="/"
           element={
-            <Suspense fallback={<PageLoader />}>
+            <Suspense fallback={<DashboardSkeleton />}>
               <DashboardPage />
             </Suspense>
           }
@@ -288,6 +286,14 @@ function AuthenticatedApp() {
           element={
             <RoleRoute routeKey="reports">
               <ReportsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/audit-log"
+          element={
+            <RoleRoute routeKey="audit_log">
+              <AuditLogPage />
             </RoleRoute>
           }
         />

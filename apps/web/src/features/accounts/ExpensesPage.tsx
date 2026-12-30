@@ -19,6 +19,8 @@ import {
   type UserRole,
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { TableSkeleton } from '@/components/ui/Skeleton';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { supabase } from '@/lib/supabase';
 
 const CAT_LABELS: Record<ExpenseCategory, string> = {
@@ -58,6 +60,8 @@ export function ExpensesPage() {
   const [statusTab, setStatusTab] = useState<'all' | ExpenseApprovalStatus>('all');
   const [catFilter, setCatFilter] = useState<'all' | ExpenseCategory>('all');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 200);
+  const [visibleLimit, setVisibleLimit] = useState(25);
   const [showModal, setShowModal] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
 
@@ -93,7 +97,7 @@ export function ExpensesPage() {
   }, [loadData]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return rows.filter((r) => {
       if (statusTab !== 'all' && r.approval_status !== statusTab) return false;
       if (catFilter !== 'all' && r.category !== catFilter) return false;
@@ -105,7 +109,7 @@ export function ExpensesPage() {
         (r.reference_no ?? '').toLowerCase().includes(q)
       );
     });
-  }, [rows, statusTab, catFilter, search]);
+  }, [rows, statusTab, catFilter, debouncedSearch]);
 
   const stats = useMemo(() => {
     const monthPrefix = new Date().toISOString().slice(0, 7);
@@ -320,7 +324,7 @@ export function ExpensesPage() {
 
       <div className="bg-surface border border-line rounded-2xl flex-1 min-h-0 overflow-auto shadow-card">
         {loading ? (
-          <div className="p-8 text-sm text-stone-500">Loading expenses...</div>
+          <TableSkeleton rows={6} />
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center space-y-2">
             <p className="text-sm text-stone-500">
@@ -346,7 +350,7 @@ export function ExpensesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {filtered.map((r) => {
+              {filtered.slice(0, visibleLimit).map((r) => {
                 const st = STATUS_STYLE[r.approval_status];
                 return (
                   <tr key={r.id} className="hover:bg-stone-50">
@@ -408,6 +412,20 @@ export function ExpensesPage() {
               })}
             </tbody>
           </table>
+        )}
+        {!loading && filtered.length > visibleLimit && (
+          <div className="px-4 py-3 border-t border-line flex items-center justify-between gap-3 bg-sidebar/50">
+            <span className="text-xs text-ink-muted font-mono tabular-nums">
+              Showing {visibleLimit} of {filtered.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setVisibleLimit((prev) => prev + 25)}
+              className="h-8 px-3.5 rounded-lg border border-line-strong bg-surface hover:bg-raised text-xs font-medium text-ink ledger-press"
+            >
+              Load more
+            </button>
+          </div>
         )}
       </div>
 

@@ -24,6 +24,7 @@ import {
   type UserRole,
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { supabase } from '@/lib/supabase';
 
 const CATEGORY_LABELS: Record<ComplaintCategory, string> = {
@@ -75,6 +76,7 @@ export function ComplaintsPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 200);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [showSolvedBox, setShowSolvedBox] = useState(true);
   const [togglingId, setTogglingId] = useState<number | null>(null);
@@ -138,7 +140,7 @@ export function ComplaintsPage() {
   }, [complaints]);
 
   const filteredComplaints = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     if (!q) return complaints;
     return complaints.filter((c) =>
       [c.title, c.description, c.submitted_by_name ?? '', c.category]
@@ -146,7 +148,7 @@ export function ComplaintsPage() {
         .toLowerCase()
         .includes(q),
     );
-  }, [complaints, search]);
+  }, [complaints, debouncedSearch]);
 
   const activeComplaints = useMemo(
     () => filteredComplaints.filter((c) => c.status === 'open' || c.status === 'in_progress'),

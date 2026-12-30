@@ -38,6 +38,7 @@ export type AppRouteKey =
   | 'salaries'
   | 'my_salary'
   | 'reports'
+  | 'audit_log'
   | 'settings';
 
 export type PaymentMethod = 'cash' | 'upi' | 'card';

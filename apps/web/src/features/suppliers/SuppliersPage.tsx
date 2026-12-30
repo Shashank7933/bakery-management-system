@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { formatQuantity, type IngredientUnit, type Supplier, type SupplierPayment } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { supabase } from '@/lib/supabase';
 
 interface SupplierBatch {
@@ -46,6 +47,7 @@ export function SuppliersPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 200);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -143,12 +145,12 @@ export function SuppliersPage() {
   }, [suppliers, batchSummaryBySupplier]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     if (!q) return suppliers;
     return suppliers.filter(
       (s) => s.name.toLowerCase().includes(q) || (s.phone ?? '').toLowerCase().includes(q),
     );
-  }, [suppliers, search]);
+  }, [suppliers, debouncedSearch]);
 
   const selectedSupplier = useMemo(
     () => suppliers.find((s) => s.id === selectedId) ?? null,

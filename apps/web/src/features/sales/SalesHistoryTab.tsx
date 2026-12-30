@@ -9,6 +9,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { PaymentMethod } from '@bakery/shared';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { supabase } from '@/lib/supabase';
 import {
   buildWhatsAppUrl,
@@ -70,6 +71,7 @@ export function SalesHistoryTab({
   const [customDate, setCustomDate] = useState(toLocalDateKey(new Date()));
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('all');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 200);
   const [selectedSaleId, setSelectedSaleId] = useState<number | null>(sales[0]?.id ?? null);
 
   const [voidingSaleId, setVoidingSaleId] = useState<number | null>(null);
@@ -78,7 +80,7 @@ export function SalesHistoryTab({
 
   const filteredSales = useMemo(() => {
     const { start, end } = getDateRange(datePreset, customDate);
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
 
     return sales.filter((s) => {
       const key = toLocalDateKey(s.sold_at);
@@ -106,7 +108,7 @@ export function SalesHistoryTab({
 
       return true;
     });
-  }, [sales, datePreset, customDate, paymentFilter, search]);
+  }, [sales, datePreset, customDate, paymentFilter, debouncedSearch]);
 
   const summary = useMemo(() => {
     let revenue = 0;
