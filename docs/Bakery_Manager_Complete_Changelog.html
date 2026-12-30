@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Bakery Manager — Complete Project Changelog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Instrument Sans", system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #1c1916;
+    font-size: 9.5pt;
+    line-height: 1.48;
+    margin: 0;
+  }
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .cover {
+    background: #f8f7f4;
+    border: 1px solid #e7e4de;
+    border-radius: 10px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #9a5114;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13pt;
+    font-weight: 600;
+  }
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8pt;
+    color: #9a5114;
+    letter-spacing: 0.04em;
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 22pt;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+    color: #1c1916;
+  }
+  .subtitle {
+    font-size: 10pt;
+    color: #575148;
+    margin: 0;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e7e4de;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8pt;
+    color: #6e675c;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: #f8f7f4;
+    border: 1px solid #e7e4de;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi-label {
+    font-size: 7.5pt;
+    color: #6e675c;
+    margin: 0 0 4px;
+  }
+  .kpi-val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 15pt;
+    font-weight: 500;
+    color: #1c1916;
+    margin: 0;
+  }
+  .kpi-val.pos { color: #15803d; }
+  .kpi-val.acc { color: #9a5114; }
+  .kpi-sub {
+    font-size: 7.2pt;
+    color: #6e675c;
+    margin: 2px 0 0;
+  }
+  h2 {
+    font-size: 12.5pt;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #1c1916;
+    margin: 18px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #9a5114;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: 600;
+    color: #1c1916;
+    margin: 12px 0 4px;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 6px; color: #443f38; }
+  ul { margin: 3px 0 8px; padding-left: 16px; color: #443f38; }
+  li { margin-bottom: 2.5px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 8.2pt;
+    page-break-inside: auto;
+  }
+  tr { page-break-inside: avoid; }
+  th {
+    background: #f2f0ec;
+    color: #575148;
+    font-weight: 600;
+    text-align: left;
+    padding: 6px 8px;
+    border-top: 1px solid #d8d4cc;
+    border-bottom: 1px solid #d8d4cc;
+  }
+  td {
+    padding: 5.5px 8px;
+    border-bottom: 1px solid #e7e4de;
+    vertical-align: top;
+    color: #1c1916;
+  }
+  .chip {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 7.3pt;
+    background: #efece6;
+    border: 1px solid #d8d4cc;
+    border-radius: 4px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .chip-ok {
+    background: #f0f9f2;
+    border-color: #bbf7d0;
+    color: #15803d;
+  }
+  .chip-warn {
+    background: #fcf5ea;
+    border-color: #f3d2a4;
+    color: #9a5114;
+  }
+  .phase {
+    background: #f8f7f4;
+    border-left: 3px solid #9a5114;
+    border-radius: 0 6px 6px 0;
+    padding: 9px 12px;
+    margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  .phase-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .phase-title { font-weight: 600; font-size: 9.6pt; color: #1c1916; }
+  .phase-date { font-family: "JetBrains Mono", monospace; font-size: 7.5pt; color: #6e675c; }
+  .signoff {
+    margin-top: 18px;
+    padding: 12px 16px;
+    border: 1px solid #d8d4cc;
+    border-radius: 8px;
+    background: #f8f7f4;
+    page-break-inside: avoid;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    font-size: 8.5pt;
+  }
+  .sig-line {
+    border-bottom: 1px solid #8c8478;
+    height: 18px;
+    margin-top: 4px;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="brand-row">
+    <span class="brand-mark">B</span>
+    <span style="font-weight:600;font-size:11pt;">Bakery Manager · Daily Ledger</span>
+  </div>
+  <p class="eyebrow">COMPLETE PROJECT CHANGELOG · START TO CURRENT STATE</p>
+  <h1>Bakery Management System</h1>
+  <p class="subtitle">Full chronological record of architecture, all 10 role portals, Supabase security &amp; performance hardening, warm-graphite redesign, micro-interactions, resilience upgrades, and live stress testing.</p>
+  <div class="meta-strip">
+    <span>Period: 23 Dec 2026 – 30 Dec 2026</span>
+    <span>Branch: unslop-redesign</span>
+    <span>HEAD: d7f33bb</span>
+    <span>Supabase: yzdrifmdkqewndufpttz (ap-south-1)</span>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <p class="kpi-label">Role Portals</p>
+    <p class="kpi-val acc">10 / 10</p>
+    <p class="kpi-sub">All built &amp; verified</p>
+  </div>
+  <div class="kpi">
+    <p class="kpi-label">RLS Coverage</p>
+    <p class="kpi-val pos">26 / 26</p>
+    <p class="kpi-sub">60 policies · 3 invoker views</p>
+  </div>
+  <div class="kpi">
+    <p class="kpi-label">Main JS Bundle</p>
+    <p class="kpi-val">280 kB</p>
+    <p class="kpi-sub">Down from 1,187 kB (−76%)</p>
+  </div>
+  <div class="kpi">
+    <p class="kpi-label">Errors &amp; Advisories</p>
+    <p class="kpi-val pos">0 / 0</p>
+    <p class="kpi-sub">0 console · 0 FK/initplan</p>
+  </div>
+</div>
+
+<h2>1. Monorepo Architecture &amp; Tech Stack</h2>
+<table>
+  <thead>
+    <tr><th style="width:20%;">Layer</th><th style="width:22%;">Location</th><th>Stack &amp; Key Responsibilities</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Web Application</strong></td>
+      <td class="mono">apps/web</td>
+      <td>React 19, TypeScript 5.7, Vite 6.4, Tailwind CSS v4, React Router 7, Lucide React icons. Lazy-loaded 28 routes &amp; 10 role dashboards, 80mm thermal receipt print scoping, A4 report print support.</td>
+    </tr>
+    <tr>
+      <td><strong>Mobile Application</strong></td>
+      <td class="mono">apps/mobile</td>
+      <td>React Native 0.88.2, Expo SDK 58, AsyncStorage 2.2, <span class="mono">expo-updates</span> ~58 (OTA ready). Standalone Android APK built via EAS Cloud (<span class="mono">v1.0.0</span> built; <span class="mono">v1.0.1</span> OTA config prepared).</td>
+    </tr>
+    <tr>
+      <td><strong>Shared Core</strong></td>
+      <td class="mono">packages/shared</td>
+      <td>Database TypeScript types, 10-role RBAC rules (<span class="mono">USER_ROLES</span>, <span class="mono">ROLE_META</span>, <span class="mono">canAccessRoute</span>), capability helpers, unit conversions (kg/g, L/ml), expiry calculators.</td>
+    </tr>
+    <tr>
+      <td><strong>Backend &amp; Database</strong></td>
+      <td class="mono">supabase/</td>
+      <td>PostgreSQL with 26 RLS-protected tables, 60 policies, 3 <span class="mono">security_invoker</span> views, locked <span class="mono">SECURITY DEFINER</span> RPCs &amp; workflow triggers, Supabase Auth (bcrypt), <span class="mono">manage-team</span> Edge Function, append-only <span class="mono">audit_logs</span>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Complete Chronological Change History</h2>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase A — Monorepo Bootstrap, Core Bakery Modules &amp; Mobile APK/OTA</span>
+    <span class="phase-date">23 Dec 2026 · 315a252, 1475815</span>
+  </div>
+  <ul>
+    <li>Scaffolded monorepo (<span class="mono">apps/web</span>, <span class="mono">apps/mobile</span>, <span class="mono">packages/shared</span>, <span class="mono">supabase</span>) and seeded 20 products (10 bread, 10 biscuit), 33 ingredients, and 123 recipe rows.</li>
+    <li>Built FEFO multi-batch pantry tracking, stock-in &amp; waste modals, batch scaling production engine (<span class="mono">record_production()</span>), costing, supplier batch linkage, and initial reports.</li>
+    <li>Linked Expo EAS project and built standalone Android APK (<span class="mono">v1.0.0</span>); configured <span class="mono">expo-updates</span>, runtime versioning, preview/production channels, and in-app OTA update banner (<span class="mono">v1.0.1</span>).</li>
+  </ul>
+</div>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase B — Counter Sales, Approval Loops &amp; Core Roles</span>
+    <span class="phase-date">24–26 Dec 2026 · pre-baseline</span>
+  </div>
+  <ul>
+    <li>Built POS billing (<span class="mono">record_sale()</span> with server-side price lookup, discount validation, cash change calc, voids via <span class="mono">void_sale()</span>), thermal 80mm receipt print, cash closing tab, and per-cashier isolation (<span class="mono">/my-sales</span>).</li>
+    <li>Implemented three inter-department workflows: <strong>Bake Requests</strong> (Counter → GM approval → Kitchen queue), <strong>Recipe Change Approvals</strong> (Kitchen diff proposal → GM review → atomic update), and <strong>Internal Complaints</strong> (all staff submit → GM Solved Box → Owner/Admin read-only report).</li>
+    <li>Built custom role-specific dashboards and strict permissions for <strong>General Manager</strong> (15 tabs), <strong>Counter Manager</strong> (6 tabs), and <strong>Kitchen Manager</strong> (9 tabs) with end-to-end live simulations.</li>
+  </ul>
+</div>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase C — Remaining 5 Roles, Executive Streamlining &amp; Admin Security Cockpit</span>
+    <span class="phase-date">26–30 Dec 2026 · 1fa714b baseline</span>
+  </div>
+  <ul>
+    <li><strong>Pantry Manager (6 tabs):</strong> Removed Products/Recipes/Suppliers clutter; added expiry quarantine, stock count reconciliation (<span class="mono">reconcile_stock_count()</span>), Purchase Requests → GM, and redesigned inventory dashboard.</li>
+    <li><strong>Quality &amp; Hygiene Manager (8 tabs):</strong> Built daily GMP/HACCP checklists, CCP temperature logs, batch QA inspection with auto-quarantine (<span class="mono">record_batch_inspection()</span>), allergen labels, and FSSAI compliance renewal tracking.</li>
+    <li><strong>Accounts Manager (12 tabs):</strong> Filtered Sales Monitor strictly to Counter Managers; added department expense approval queue, <strong>Salaries</strong> one-click <em>Mark Delivered</em> + Undo + bulk mark + IST dates, supplier payment ledger, and 5-tab financial Reports hub (P&amp;L, Sell-Through, Production, Expenses &amp; Payroll, Waste ₹).</li>
+    <li><strong>Delivery Manager (7 tabs):</strong> Added <span class="mono">delivery_customers</span> &amp; standing daily orders (<span class="mono">generate_standing_delivery_orders()</span>), <span class="mono">delivery_orders</span> w/ Batch Loading &amp; Run Sheet, crate return tracking, WhatsApp <span class="mono">wa.me</span> links, Proof of Delivery, mandatory failure reasons, COD handover (<span class="mono">mark_cod_handover()</span>), dedicated <strong>Delivery Metrics</strong> page, and read-only <span class="mono">get_ready_stock_summary()</span> RPC.</li>
+    <li><strong>Worker / Staff (7 tabs):</strong> Strictly read-only floor access to GM-approved Bake Requests, Pantry, Recipes, Production, and personal <span class="mono">My Salary</span> payslip (<span class="mono">staff_read_own_salary</span> RLS), plus complaint submission.</li>
+    <li><strong>Owner (9 flat tabs) &amp; Main Admin (27+1 tabs):</strong> Streamlined Owner to executive oversight (removed FSSAI/operational clutter from UI). Wired Admin with every route (including <span class="mono">my_salary</span>) plus dedicated <strong>Admin Console</strong> powered by read-only <span class="mono">get_admin_security_snapshot()</span> RPC.</li>
+    <li>Hardened database triggers &amp; RPCs: server-enforced <span class="mono">paid_on</span>, locked delivered COD orders, recalculated standing-order totals, revoked direct trigger <span class="mono">EXECUTE</span>, and removed <span class="mono">delivery_manager</span> / <span class="mono">staff</span> from excess helpers.</li>
+  </ul>
+</div>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase D — Warm-Graphite Bakery Ledger Redesign (unslop-redesign)</span>
+    <span class="phase-date">30 Dec 2026 · c5ea90e, 7389798</span>
+  </div>
+  <ul>
+    <li>Created backup branch <span class="mono">unslop-redesign</span> and committed pure baseline (<span class="mono">1fa714b</span>).</li>
+    <li>Loaded <strong>Instrument Sans</strong> (400–600) and <strong>JetBrains Mono</strong> (400–500); remapped Tailwind v4 tokens and legacy <span class="mono">stone-*</span>/<span class="mono">bakery-*</span> scales onto a warm-graphite ramp (<span class="mono">#f8f7f4</span> canvas, <span class="mono">#f2f0ec</span> sidebar, <span class="mono">#ffffff</span> surface, <span class="mono">#1c1916</span> ink) with <strong>crust-amber (#9a5114)</strong> as the single chrome accent.</li>
+    <li>Built shared <span class="mono">Ledger.tsx</span> primitives (<span class="mono">PageHeader</span>, <span class="mono">StatTile</span>, <span class="mono">LedgerCard</span>, <span class="mono">TicketChip</span>, <span class="mono">StatusDot</span>, unified button classes). Redesigned <span class="mono">AppLayout.tsx</span> (248px sidebar, flat mark, uniform 16px/1.5 icons), <span class="mono">LoginPage.tsx</span> (neutral role cards), and all role dashboards.</li>
+    <li>Swept 38+ department views to eliminate greetings, uppercase tracked labels, 10–11px micro-text, heavy weights, <span class="mono">transition-all</span>, colored shadows/glows, italics, and Unicode check/box glyphs. Scoped <span class="mono">@page thermal-receipt</span> so A4 prints aren't locked to 80mm.</li>
+    <li>Fixed Admin <span class="mono">Operations &amp; finance</span> row alignment (<span class="mono">h-10</span> uniform 40px rows, 13px mono values), Owner summary wrap, Accounts column grid, and Quality/Hygiene/Compliance/Sales legacy teal/purple/violet cleanup (<span class="mono">7389798</span>).</li>
+  </ul>
+</div>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase E — Pre-Deployment Hardening, Code-Splitting &amp; 20-Section Audit</span>
+    <span class="phase-date">30 Dec 2026 · 4807112</span>
+  </div>
+  <ul>
+    <li>Audited codebase + live Supabase against all 20 sections of the Website Pre-Deployment Checklist PDF (0 XSS sinks, 0 leaked secrets, 0 <span class="mono">http://</span> links, 0 public buckets).</li>
+    <li>Added <span class="mono">apps/web/vercel.json</span> and <span class="mono">apps/web/public/_headers</span> (<span class="mono">X-Content-Type-Options: nosniff</span>, <span class="mono">X-Frame-Options: DENY</span>, <span class="mono">Referrer-Policy</span>, <span class="mono">Permissions-Policy</span>, starter HSTS, <span class="mono">Content-Security-Policy-Report-Only</span>, immutable asset cache).</li>
+    <li>Added <span class="mono">favicon.svg</span>, <span class="mono">robots.txt</span> (<span class="mono">Disallow: /</span>), <span class="mono">noindex, nofollow</span>, description, theme-color, Open Graph meta tags, <span class="mono">ErrorBoundary.tsx</span> (500 page hiding stack traces), and <span class="mono">NotFoundPage.tsx</span> (custom 404).</li>
+    <li>Implemented <span class="mono">React.lazy()</span> route + role dashboard code-splitting and <span class="mono">vendor</span>/<span class="mono">supabase</span> manual chunks: dropped main chunk from <strong>1,186.58 kB</strong> down to <strong>271.52 kB</strong> (now 280.47 kB w/ Audit Log), zero Vite size warnings.</li>
+  </ul>
+</div>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase F — Supabase Optimizations &amp; Append-Only Audit Logging</span>
+    <span class="phase-date">30 Dec 2026 · live DB</span>
+  </div>
+  <ul>
+    <li>Added <strong>28 covering B-tree indexes</strong> across foreign keys — reduced <span class="mono">unindexed_foreign_keys</span> from <strong>28 → 0</strong>.</li>
+    <li>Rewrote <strong>15 RLS policies</strong> in place via <span class="mono">ALTER POLICY</span> to wrap <span class="mono">auth.uid()</span> in <span class="mono">(select auth.uid())</span> — reduced <span class="mono">auth_rls_initplan</span> warnings from <strong>15 → 0</strong>.</li>
+    <li>Created append-only <span class="mono">public.audit_logs</span> (RLS enabled, <span class="mono">SELECT</span> restricted to <span class="mono">is_admin_or_owner()</span>, writes revoked from <span class="mono">PUBLIC/anon/authenticated</span>) with locked <span class="mono">log_audit_event()</span> triggers on <span class="mono">profiles</span>, <span class="mono">salary_records</span>, and <span class="mono">expenses</span>.</li>
+  </ul>
+</div>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase G — Micro-Interactions, Resilience Upgrades &amp; Audit Log UI</span>
+    <span class="phase-date">30 Dec 2026 · 567d5c5, d7f33bb</span>
+  </div>
+  <ul>
+    <li>Added zero-dependency <span class="mono">Motion.tsx</span> primitives: <strong>01</strong> tactile button press (<span class="mono">.ledger-press</span>), <strong>02</strong> <span class="mono">SlidingTabs</span> active indicator, <strong>03</strong> <span class="mono">AnimatedNumber</span> KPI tween, <strong>04</strong> <span class="mono">Accordion</span> sidebar groups, <strong>07</strong> <span class="mono">MorphIcon</span> chevron &amp; eye crossfade, <strong>09</strong> directional tab slides, <strong>12</strong> interruptible reduced-motion-safe CSS transitions, and <strong>13</strong> <span class="mono">UndoToast</span> countdown bar.</li>
+    <li>Added <strong>15s Supabase fetch timeout</strong> (<span class="mono">AbortController</span> in <span class="mono">supabase.ts</span>), synchronous <strong>POS double-tap guard</strong> (<span class="mono">submitInFlightRef</span>), quiet warm-graphite <span class="mono">Skeleton.tsx</span> loaders, shared <span class="mono">useDebouncedValue.ts</span> hook across 6 search bars, <strong>Load more</strong> pagination (<span class="mono">.range()</span> on Audit Log, progressive paging on Expenses), and the read-only <strong>Audit Log page (<span class="mono">/audit-log</span>)</strong> for Owner &amp; Admin.</li>
+  </ul>
+</div>
+
+<div class="phase">
+  <div class="phase-head">
+    <span class="phase-title">Phase H — 20-Table Realistic Stress Test &amp; 8 Bug Fixes</span>
+    <span class="phase-date">30 Dec 2026 · b906009</span>
+  </div>
+  <ul>
+    <li>Seeded realistic bakery data &amp; edge cases across 20 tables via real JWT-impersonated triggers (5 suppliers, 6 B2B/home customers incl. long hotel name, 12 delivery orders incl. failed/COD/crates, 10 sales incl. discounted/voided, 2 cash closings, 8 expenses incl. pending/rejected, 9 salaries incl. partial/bonus/deductions, 6 bake requests, 3 purchase requests, 3 recipe proposals, 5 complaints, 5 hygiene checks, 5 temp logs, 2 batch inspections, 4 compliance docs incl. expired pest control, 6 allergen tags, 17 automatic <span class="mono">audit_logs</span>).</li>
+    <li>Caught &amp; fixed <strong>8 real issues (verified 8/8 PASS, 0 errors)</strong>: delivery item pills missing product names, <span class="mono">Reorder (₹0)</span> bug, <span class="mono">₹2,500</span> supplier-dues mismatch on Admin/Owner dashboards (advance credits now isolated per supplier), delivery card price drop beside long names, horizontal clipping on Expenses (<span class="mono">Action</span>/Reject) &amp; Suppliers (<span class="mono">Line Cost</span>) at 1123px, Salaries button/breakdown wrapping, misleading <span class="mono">100%</span> sell-through on 0 baked items, and Deck Oven temp (<span class="mono">98.6 °C</span>).</li>
+  </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2>3. Complete Git Commit History (<span class="mono">unslop-redesign</span>)</h2>
+<table>
+  <thead>
+    <tr><th style="width:12%;">Commit</th><th style="width:14%;">Date</th><th>Summary</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="mono">d7f33bb</td><td class="mono">2026-12-30</td><td>feat(web): add 15s timeout, POS double-tap guard, skeletons, debounce, pagination, and Audit Log page</td></tr>
+    <tr><td class="mono">7389798</td><td class="mono">2026-12-30</td><td>style(web): harmonize Hygiene, Compliance, and Sales to crust-amber ledger palette</td></tr>
+    <tr><td class="mono">b906009</td><td class="mono">2026-12-30</td><td>fix(web): resolve layout overflows, dues math, sell-through, and delivery wrap found in stress test</td></tr>
+    <tr><td class="mono">567d5c5</td><td class="mono">2026-12-30</td><td>feat(web): add subtle ledger micro-interactions and motion primitives</td></tr>
+    <tr><td class="mono">4807112</td><td class="mono">2026-12-30</td><td>chore(web): add security headers, ErrorBoundary, 404, static assets, and route splitting</td></tr>
+    <tr><td class="mono">c5ea90e</td><td class="mono">2026-12-30</td><td>feat(web): apply unslop warm-graphite bakery ledger redesign (49 files)</td></tr>
+    <tr><td class="mono">1fa714b</td><td class="mono">2026-12-30</td><td>chore: baseline before unslop redesign (54 files)</td></tr>
+    <tr><td class="mono">1475815</td><td class="mono">2026-12-23</td><td>Link EAS project for standalone APK build</td></tr>
+    <tr><td class="mono">315a252</td><td class="mono">2026-12-23</td><td>Initial commit (102 files)</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Final 10-Role RBAC &amp; Route Matrix</h2>
+<table>
+  <thead>
+    <tr><th style="width:20%;">Role</th><th style="width:22%;">Login URL</th><th style="width:9%;">Routes</th><th>Scope Summary</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Owner</strong></td><td class="mono">/login/owner</td><td class="mono">10</td><td>Executive oversight: Dashboard, Sales Monitor, Delivery Metrics, Margins, Reports, Expenses, Salaries, Complaints (RO), Audit Log, Settings.</td></tr>
+    <tr><td><strong>Main Admin</strong></td><td class="mono">/login/admin</td><td class="mono">28</td><td>Every route incl. My Salary &amp; Audit Log + live PostgreSQL security console; locked out of Owner accounts.</td></tr>
+    <tr><td><strong>General Manager</strong></td><td class="mono">/login/general-manager</td><td class="mono">15</td><td>Pantry, Products, Margins, Deliveries, B2B, Metrics, Bake/Recipe/Purchase approvals, QA oversight, Expenses, Complaints (only resolver).</td></tr>
+    <tr><td><strong>Counter Manager</strong></td><td class="mono">/login/counter-manager</td><td class="mono">6</td><td>POS Sales, personal My Sales, Display Stock + Request Bake, Log Expense, Complaints.</td></tr>
+    <tr><td><strong>Kitchen Manager</strong></td><td class="mono">/login/kitchen-manager</td><td class="mono">9</td><td>GM-approved Bake Requests, Production, Recipes + proposals, Pantry, Products, Log Expense, Complaints.</td></tr>
+    <tr><td><strong>Pantry Manager</strong></td><td class="mono">/login/pantry-manager</td><td class="mono">6</td><td>Pantry w/ Quarantine &amp; Stock Count, Purchases, Purchase Requests, Log Expense, Complaints.</td></tr>
+    <tr><td><strong>Quality &amp; Hygiene</strong></td><td class="mono">/login/quality-manager</td><td class="mono">8</td><td>Hygiene &amp; HACCP, Allergens &amp; Labels, FSSAI Compliance, Pantry, Products, Log Expense, Complaints.</td></tr>
+    <tr><td><strong>Accounts Manager</strong></td><td class="mono">/login/accounts-manager</td><td class="mono">12</td><td>Sales Monitor (CM only), Margins, Expenses approvals, Salaries w/ Mark Delivered, Deliveries/COD, Suppliers/Purchases, 5-tab Reports, Complaints.</td></tr>
+    <tr><td><strong>Delivery Manager</strong></td><td class="mono">/login/delivery-manager</td><td class="mono">7</td><td>Orders &amp; Dispatch, Batch Loading, B2B standing orders, Delivery Metrics, Display Stock (RO), Log Expense, Complaints.</td></tr>
+    <tr><td><strong>Worker / Staff</strong></td><td class="mono">/login/staff</td><td class="mono">7</td><td>Strictly read-only floor view of GM-approved Bake Requests, Pantry, Recipes, Production, own My Salary, + submit Complaints.</td></tr>
+  </tbody>
+</table>
+
+<h2>5. Live Supabase Security &amp; Performance Snapshot</h2>
+<table>
+  <thead>
+    <tr><th style="width:36%;">Control / Metric</th><th style="width:16%;">Status</th><th>Verified Measurement (30 Dec 2026)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Row Level Security (RLS)</td><td><span class="chip chip-ok">26 / 26 PASS</span></td><td>Every public table enabled, <strong>60</strong> active policies incl. <span class="mono">audit_logs</span></td></tr>
+    <tr><td><span class="mono">security_invoker</span> views</td><td><span class="chip chip-ok">3 / 3 PASS</span></td><td><span class="mono">batch_stock</span>, <span class="mono">pantry</span>, <span class="mono">finished_stock</span> respect caller RLS</td></tr>
+    <tr><td>Public / <span class="mono">anon</span> RPC exposure</td><td><span class="chip chip-ok">0 PASS</span></td><td>Zero functions executable by <span class="mono">anon</span> / <span class="mono">PUBLIC</span></td></tr>
+    <tr><td>Trigger function exposure</td><td><span class="chip chip-ok">0 PASS</span></td><td>Zero trigger functions executable by <span class="mono">authenticated</span></td></tr>
+    <tr><td><span class="mono">SECURITY DEFINER search_path</span></td><td><span class="chip chip-ok">0 missing</span></td><td>All definer functions pin <span class="mono">search_path = public</span></td></tr>
+    <tr><td>Unindexed foreign keys</td><td><span class="chip chip-ok">0 (was 28)</span></td><td>All 28 covering B-tree indexes live</td></tr>
+    <tr><td><span class="mono">auth_rls_initplan</span> warnings</td><td><span class="chip chip-ok">0 (was 15)</span></td><td>All 15 policies wrap <span class="mono">auth.uid()</span> in <span class="mono">(select ...)</span></td></tr>
+    <tr><td>Server-side pricing</td><td><span class="chip chip-ok">VERIFIED</span></td><td><span class="mono">record_sale()</span> looks up <span class="mono">products.selling_price</span> &amp; rounds server-side</td></tr>
+    <tr><td>Audit log triggers</td><td><span class="chip chip-ok">3 ACTIVE</span></td><td>Append-only tracking on <span class="mono">profiles</span>, <span class="mono">salary_records</span>, <span class="mono">expenses</span> (17 events live)</td></tr>
+    <tr><td>Leaked Password Protection</td><td><span class="chip chip-warn">DASHBOARD TODO</span></td><td>Enable in Supabase Dashboard → Auth → Password Security</td></tr>
+    <tr><td>MFA (Owner &amp; Main Admin)</td><td><span class="chip chip-warn">DASHBOARD TODO</span></td><td>0 verified MFA factors enrolled yet — enable before launch</td></tr>
+  </tbody>
+</table>
+
+<h2>6. Remaining Pre-Launch Checklist (Go-Live Actions)</h2>
+<ul>
+  <li><strong>Supabase Auth Dashboard:</strong> Toggle <strong>Leaked Password Protection ON</strong>, enroll <strong>MFA</strong> for Owner and Main Admin, review password min length &amp; session timeouts.</li>
+  <li><strong>Data Cleanup (Launch Day Only):</strong> Delete the 10 temporary <span class="mono">@demo.bakery</span> accounts and the seeded stress-test records (sales, expenses, delivery orders, suppliers, salaries, complaints, QA logs).</li>
+  <li><strong>Hosting &amp; Verification:</strong> Deploy <span class="mono">apps/web</span> (Vercel/Netlify/Cloudflare — <span class="mono">vercel.json</span> &amp; <span class="mono">_headers</span> included), verify TLS/HSTS, uptime alerts, tested backup restore, cross-browser real-phone QA, and privacy/terms notice if needed.</li>
+  <li><strong>Optional Follow-Ups:</strong> Resolve raw UUID <span class="mono">reviewed_by</span> in <span class="mono">AuditLogPage.tsx</span> diffs to actor names, add smoke-test script (#30), update Expo mobile deps (4 non-web audit advisories), cut <span class="mono">v1.0.1</span> OTA Android APK, and publish Google Slides updates.</li>
+</ul>
+
+<div class="signoff">
+  <div><strong>Prepared by</strong><div class="sig-line">Automated Audit (30 Dec 2026)</div></div>
+  <div><strong>Reviewed by</strong><div class="sig-line"></div></div>
+  <div><strong>Launch Date</strong><div class="sig-line"></div></div>
+</div>
+
+</body>
+</html>
