@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -28,16 +28,16 @@ import {
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { AccountsManagerDashboard } from './AccountsManagerDashboard';
-import { AdminDashboard } from './AdminDashboard';
-import { CounterManagerDashboard } from './CounterManagerDashboard';
-import { DeliveryManagerDashboard } from './DeliveryManagerDashboard';
-import { GeneralManagerDashboard } from './GeneralManagerDashboard';
-import { KitchenManagerDashboard } from './KitchenManagerDashboard';
-import { OwnerDashboard } from './OwnerDashboard';
-import { PantryManagerDashboard } from './PantryManagerDashboard';
-import { QualityManagerDashboard } from './QualityManagerDashboard';
-import { StaffDashboard } from './StaffDashboard';
+const AccountsManagerDashboard = lazy(() => import('./AccountsManagerDashboard').then((m) => ({ default: m.AccountsManagerDashboard })));
+const AdminDashboard = lazy(() => import('./AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const CounterManagerDashboard = lazy(() => import('./CounterManagerDashboard').then((m) => ({ default: m.CounterManagerDashboard })));
+const DeliveryManagerDashboard = lazy(() => import('./DeliveryManagerDashboard').then((m) => ({ default: m.DeliveryManagerDashboard })));
+const GeneralManagerDashboard = lazy(() => import('./GeneralManagerDashboard').then((m) => ({ default: m.GeneralManagerDashboard })));
+const KitchenManagerDashboard = lazy(() => import('./KitchenManagerDashboard').then((m) => ({ default: m.KitchenManagerDashboard })));
+const OwnerDashboard = lazy(() => import('./OwnerDashboard').then((m) => ({ default: m.OwnerDashboard })));
+const PantryManagerDashboard = lazy(() => import('./PantryManagerDashboard').then((m) => ({ default: m.PantryManagerDashboard })));
+const QualityManagerDashboard = lazy(() => import('./QualityManagerDashboard').then((m) => ({ default: m.QualityManagerDashboard })));
+const StaffDashboard = lazy(() => import('./StaffDashboard').then((m) => ({ default: m.StaffDashboard })));
 
 interface DashboardProduct {
   id: number;
@@ -98,39 +98,28 @@ function isToday(iso: string): boolean {
   );
 }
 
+function DashboardFallback() {
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center text-sm text-ink-muted">
+      Loading dashboard...
+    </div>
+  );
+}
+
 export function DashboardPage() {
   const { role } = useAuth();
-  if (role === 'owner') {
-    return <OwnerDashboard />;
-  }
-  if (role === 'admin') {
-    return <AdminDashboard />;
-  }
-  if (role === 'general_manager') {
-    return <GeneralManagerDashboard />;
-  }
-  if (role === 'counter_manager') {
-    return <CounterManagerDashboard />;
-  }
-  if (role === 'kitchen_manager') {
-    return <KitchenManagerDashboard />;
-  }
-  if (role === 'pantry_manager') {
-    return <PantryManagerDashboard />;
-  }
-  if (role === 'quality_manager') {
-    return <QualityManagerDashboard />;
-  }
-  if (role === 'accounts_manager') {
-    return <AccountsManagerDashboard />;
-  }
-  if (role === 'delivery_manager') {
-    return <DeliveryManagerDashboard />;
-  }
-  if (role === 'staff') {
-    return <StaffDashboard />;
-  }
-  return <StandardDashboardPage />;
+  let view = <StandardDashboardPage />;
+  if (role === 'owner') view = <OwnerDashboard />;
+  else if (role === 'admin') view = <AdminDashboard />;
+  else if (role === 'general_manager') view = <GeneralManagerDashboard />;
+  else if (role === 'counter_manager') view = <CounterManagerDashboard />;
+  else if (role === 'kitchen_manager') view = <KitchenManagerDashboard />;
+  else if (role === 'pantry_manager') view = <PantryManagerDashboard />;
+  else if (role === 'quality_manager') view = <QualityManagerDashboard />;
+  else if (role === 'accounts_manager') view = <AccountsManagerDashboard />;
+  else if (role === 'delivery_manager') view = <DeliveryManagerDashboard />;
+  else if (role === 'staff') view = <StaffDashboard />;
+  return <Suspense fallback={<DashboardFallback />}>{view}</Suspense>;
 }
 
 function StandardDashboardPage() {

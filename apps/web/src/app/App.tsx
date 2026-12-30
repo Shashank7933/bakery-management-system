@@ -1,44 +1,55 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { canAccessRoute, type AppRouteKey } from '@bakery/shared';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { AccessPendingPage } from '@/features/auth/AccessPendingPage';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { LoginPage } from '@/features/auth/LoginPage';
-import { ExpensesPage } from '@/features/accounts/ExpensesPage';
-import { MySalaryPage } from '@/features/accounts/MySalaryPage';
-import { SalariesPage } from '@/features/accounts/SalariesPage';
-import { ComplaintsPage } from '@/features/complaints/ComplaintsPage';
-import { CostingPage } from '@/features/costing/CostingPage';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { DeliveriesPage } from '@/features/delivery/DeliveriesPage';
-import { DeliveryCustomersPage } from '@/features/delivery/DeliveryCustomersPage';
-import { DeliveryMetricsPage } from '@/features/delivery/DeliveryMetricsPage';
-import { DisplayStockPage } from '@/features/display/DisplayStockPage';
-import { MarginReportsPage } from '@/features/margins/MarginReportsPage';
-import { PantryPage } from '@/features/pantry/PantryPage';
-import { BakeRequestsPage } from '@/features/production/BakeRequestsPage';
-import { ProductionPage } from '@/features/production/ProductionPage';
-import { ProductsPage } from '@/features/products/ProductsPage';
-import { PurchaseRequestsPage } from '@/features/purchases/PurchaseRequestsPage';
-import { PurchasesPage } from '@/features/purchases/PurchasesPage';
-import { AllergensPage } from '@/features/quality/AllergensPage';
-import { CompliancePage } from '@/features/quality/CompliancePage';
-import { HygieneChecksPage } from '@/features/quality/HygieneChecksPage';
-import { RecipeApprovalsPage } from '@/features/recipes/RecipeApprovalsPage';
-import { RecipesPage } from '@/features/recipes/RecipesPage';
-import { ReportsPage } from '@/features/reports/ReportsPage';
-import { MySalesPage } from '@/features/sales/MySalesPage';
-import { SalesPage } from '@/features/sales/SalesPage';
-import { SettingsPage } from '@/features/settings/SettingsPage';
-import { SuppliersPage } from '@/features/suppliers/SuppliersPage';
+import { NotFoundPage } from '@/features/auth/NotFoundPage';
+
+const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const ExpensesPage = lazy(() => import('@/features/accounts/ExpensesPage').then((m) => ({ default: m.ExpensesPage })));
+const MySalaryPage = lazy(() => import('@/features/accounts/MySalaryPage').then((m) => ({ default: m.MySalaryPage })));
+const SalariesPage = lazy(() => import('@/features/accounts/SalariesPage').then((m) => ({ default: m.SalariesPage })));
+const ComplaintsPage = lazy(() => import('@/features/complaints/ComplaintsPage').then((m) => ({ default: m.ComplaintsPage })));
+const CostingPage = lazy(() => import('@/features/costing/CostingPage').then((m) => ({ default: m.CostingPage })));
+const DeliveriesPage = lazy(() => import('@/features/delivery/DeliveriesPage').then((m) => ({ default: m.DeliveriesPage })));
+const DeliveryCustomersPage = lazy(() => import('@/features/delivery/DeliveryCustomersPage').then((m) => ({ default: m.DeliveryCustomersPage })));
+const DeliveryMetricsPage = lazy(() => import('@/features/delivery/DeliveryMetricsPage').then((m) => ({ default: m.DeliveryMetricsPage })));
+const DisplayStockPage = lazy(() => import('@/features/display/DisplayStockPage').then((m) => ({ default: m.DisplayStockPage })));
+const MarginReportsPage = lazy(() => import('@/features/margins/MarginReportsPage').then((m) => ({ default: m.MarginReportsPage })));
+const PantryPage = lazy(() => import('@/features/pantry/PantryPage').then((m) => ({ default: m.PantryPage })));
+const BakeRequestsPage = lazy(() => import('@/features/production/BakeRequestsPage').then((m) => ({ default: m.BakeRequestsPage })));
+const ProductionPage = lazy(() => import('@/features/production/ProductionPage').then((m) => ({ default: m.ProductionPage })));
+const ProductsPage = lazy(() => import('@/features/products/ProductsPage').then((m) => ({ default: m.ProductsPage })));
+const PurchaseRequestsPage = lazy(() => import('@/features/purchases/PurchaseRequestsPage').then((m) => ({ default: m.PurchaseRequestsPage })));
+const PurchasesPage = lazy(() => import('@/features/purchases/PurchasesPage').then((m) => ({ default: m.PurchasesPage })));
+const AllergensPage = lazy(() => import('@/features/quality/AllergensPage').then((m) => ({ default: m.AllergensPage })));
+const CompliancePage = lazy(() => import('@/features/quality/CompliancePage').then((m) => ({ default: m.CompliancePage })));
+const HygieneChecksPage = lazy(() => import('@/features/quality/HygieneChecksPage').then((m) => ({ default: m.HygieneChecksPage })));
+const RecipeApprovalsPage = lazy(() => import('@/features/recipes/RecipeApprovalsPage').then((m) => ({ default: m.RecipeApprovalsPage })));
+const RecipesPage = lazy(() => import('@/features/recipes/RecipesPage').then((m) => ({ default: m.RecipesPage })));
+const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const MySalesPage = lazy(() => import('@/features/sales/MySalesPage').then((m) => ({ default: m.MySalesPage })));
+const SalesPage = lazy(() => import('@/features/sales/SalesPage').then((m) => ({ default: m.SalesPage })));
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const SuppliersPage = lazy(() => import('@/features/suppliers/SuppliersPage').then((m) => ({ default: m.SuppliersPage })));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center text-sm text-ink-muted">
+      Loading view...
+    </div>
+  );
+}
 
 function RoleRoute({ routeKey, children }: { routeKey: AppRouteKey; children: ReactNode }) {
   const { role } = useAuth();
   if (!canAccessRoute(role, routeKey)) {
     return <Navigate to="/" replace />;
   }
-  return children;
+  return <Suspense fallback={<PageLoader />}>{children}</Suspense>;
 }
 
 function AuthenticatedApp() {
@@ -46,7 +57,7 @@ function AuthenticatedApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center text-sm text-stone-500">
+      <div className="min-h-screen bg-canvas flex items-center justify-center text-sm text-ink-muted">
         Checking session...
       </div>
     );
@@ -55,9 +66,10 @@ function AuthenticatedApp() {
   if (!session) {
     return (
       <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/login/:roleSlug" element={<LoginPage />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<NotFoundPage to="/login" actionLabel="Go to sign in" />} />
       </Routes>
     );
   }
@@ -71,7 +83,14 @@ function AuthenticatedApp() {
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/login/:roleSlug" element={<Navigate to="/" replace />} />
       <Route element={<AppLayout />}>
-        <Route path="/" element={<DashboardPage />} />
+        <Route
+          path="/"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <DashboardPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/sales"
           element={
@@ -280,7 +299,7 @@ function AuthenticatedApp() {
             </RoleRoute>
           }
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage embedded />} />
       </Route>
     </Routes>
   );
@@ -288,10 +307,12 @@ function AuthenticatedApp() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AuthenticatedApp />
-      </AuthProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <AuthenticatedApp />
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
