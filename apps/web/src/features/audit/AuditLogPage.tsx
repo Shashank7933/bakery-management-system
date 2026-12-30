@@ -35,14 +35,20 @@ const ACTION_TONE: Record<AuditRow['action'], 'positive' | 'warning' | 'negative
 };
 
 const IGNORED_DIFF_KEYS = new Set(['updated_at', 'created_at', 'reviewed_at']);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function formatVal(v: unknown): string {
+type ActorLookup = Map<string, { name: string; role: string }>;
+
+function formatVal(v: unknown, actorMap?: ActorLookup): string {
   if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'string' && UUID_RE.test(v)) {
+    return actorMap?.get(v)?.name ?? 'Team member';
+  }
   if (typeof v === 'object') return JSON.stringify(v);
   return String(v);
 }
 
-function summarizeChanges(row: AuditRow): string {
+function summarizeChanges(row: AuditRow, actorMap?: ActorLookup): string {
   if (row.action === 'INSERT') {
     const n = row.new_data ?? {};
     if (row.table_name === 'salary_records') {
@@ -68,8 +74,8 @@ function summarizeChanges(row: AuditRow): string {
   const diffs: string[] = [];
   for (const k of keys) {
     if (IGNORED_DIFF_KEYS.has(k)) continue;
-    const ov = formatVal(oldObj[k]);
-    const nv = formatVal(newObj[k]);
+    const ov = formatVal(oldObj[k], actorMap);
+    const nv = formatVal(newObj[k], actorMap);
     if (ov !== nv) {
       diffs.push(`${k.replace(/_/g, ' ')}: ${ov} → ${nv}`);
     }
@@ -157,7 +163,7 @@ export function AuditLogPage() {
     if (!q) return rows;
     return rows.filter((row) => {
       const actor = row.actor_id ? actorMap.get(row.actor_id) : null;
-      const summary = summarizeChanges(row);
+      const summary = summarizeChanges(row, actorMap);
       return [
         TABLE_LABELS[row.table_name] ?? row.table_name,
         row.action,
@@ -273,7 +279,7 @@ export function AuditLogPage() {
                         />
                       </td>
                       <td className="px-4 py-3 text-ink-secondary leading-relaxed">
-                        {summarizeChanges(row)}
+                        {summarizeChanges(row, actorMap)}
                       </td>
                     </tr>
                   );

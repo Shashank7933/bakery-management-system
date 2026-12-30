@@ -174,7 +174,7 @@ export function HygieneChecksPage() {
       setError(insErr.message);
       return;
     }
-    setNotice(`Logged ${tpl.checkpoint} (${shift}) as ${status.toUpperCase()}.`);
+    setNotice(`Logged ${tpl.checkpoint} (${shift}) as ${status === 'pass' ? 'Pass' : status === 'fail' ? 'Fail' : status}.`);
     setActionDrafts((prev) => ({ ...prev, [key]: '' }));
     await loadData();
   }
@@ -231,8 +231,8 @@ export function HygieneChecksPage() {
     setTempNote('');
     setNotice(
       wouldFail
-        ? `Logged OUT-OF-RANGE reading (${num} ${preset.unit}) — consider escalating to GM!`
-        : `Logged ${zoneName}: ${num} ${preset.unit} (PASS).`,
+        ? `Logged out-of-range reading (${num} ${preset.unit}) — consider escalating to GM.`
+        : `Logged ${zoneName}: ${num} ${preset.unit} (Pass).`,
     );
     await loadData();
   }
@@ -262,7 +262,7 @@ export function HygieneChecksPage() {
     setNotice(
       inspStatus === 'pass'
         ? `Batch #${inspBatchId} passed QA inspection.`
-        : `Batch #${inspBatchId} marked ${inspStatus.toUpperCase()} and automatically quarantined from Kitchen FEFO!`,
+        : `Batch #${inspBatchId} marked ${inspStatus === 'hold' ? 'Hold' : 'Fail'} and automatically quarantined from Kitchen FEFO.`,
     );
     await loadData();
   }
@@ -578,8 +578,8 @@ export function HygieneChecksPage() {
                       <span className="font-semibold text-stone-900">
                         {t.reading_value} {t.unit}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${t.is_pass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
-                        {t.is_pass ? 'PASS' : 'FAIL'}
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${t.is_pass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+                        {t.is_pass ? 'Pass' : 'Fail'}
                       </span>
                       {!t.is_pass && canManageQuality && (
                         <button

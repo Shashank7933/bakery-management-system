@@ -227,9 +227,9 @@ export function AccountsManagerDashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-12 gap-4">
         <LedgerCard
-          className="lg:col-span-5"
+          className="xl:col-span-4"
           title="Monthly P&L"
           actionLabel="Full report"
           actionTo="/reports"
@@ -268,12 +268,12 @@ export function AccountsManagerDashboard() {
         </LedgerCard>
 
         <LedgerCard
-          className="lg:col-span-3"
+          className="xl:col-span-4"
           title="Counter sales"
           actionLabel="Monitor"
           actionTo="/my-sales"
           footer={
-            <div className="flex items-center justify-between text-xs font-mono tabular-nums text-ink-muted">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono tabular-nums text-ink-muted">
               <span>Cash {formatINR(mtdPnl?.cash_sales ?? 0)}</span>
               <span>UPI {formatINR(mtdPnl?.upi_sales ?? 0)}</span>
               <span>Card {formatINR(mtdPnl?.card_sales ?? 0)}</span>
@@ -302,7 +302,7 @@ export function AccountsManagerDashboard() {
         </LedgerCard>
 
         <LedgerCard
-          className="lg:col-span-4"
+          className="lg:col-span-2 xl:col-span-4"
           title="Approvals & dues"
           actionLabel="Ledger"
           actionTo="/expenses"
@@ -313,7 +313,7 @@ export function AccountsManagerDashboard() {
             </div>
           }
         >
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-5 xl:gap-4">
             <div className="space-y-2">
               <p className="text-xs text-ink-muted">Expense requests</p>
               {pendingExpenses.length === 0 ? (
@@ -329,7 +329,7 @@ export function AccountsManagerDashboard() {
                 </div>
               )}
             </div>
-            <div className="pt-3 border-t border-line space-y-2">
+            <div className="pt-4 border-t border-line md:pt-0 md:border-t-0 md:pl-5 md:border-l xl:pt-3 xl:border-t xl:pl-0 xl:border-l-0 space-y-2">
               <p className="text-xs text-ink-muted">Supplier balances</p>
               {payables.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-2 text-xs">
