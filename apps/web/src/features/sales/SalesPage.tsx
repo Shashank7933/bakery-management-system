@@ -481,7 +481,7 @@ export function SalesPage() {
 
             {parkedBills.length > 0 && (
               <div className="shrink-0 flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                <span className="text-xs font-semibold text-amber-900 uppercase">Parked:</span>
+                <span className="text-xs font-medium text-amber-900">Parked:</span>
                 {parkedBills.map((pb) => (
                   <div
                     key={pb.id}
@@ -541,7 +541,7 @@ export function SalesPage() {
                             className={`w-8 h-8 rounded-xl flex items-center justify-center ${
                               isBread
                                 ? 'bg-bakery-100 text-bakery-700'
-                                : 'bg-violet-100 text-violet-700'
+                                : 'bg-raised text-ink-secondary'
                             }`}
                           >
                             <Icon className="w-4 h-4" />
@@ -891,13 +891,13 @@ export function SalesPage() {
                       setPaymentMethod(m);
                       if (m !== 'cash') setCashReceived('');
                     }}
-                    className={`py-1.5 rounded-lg text-xs font-semibold uppercase border transition-colors ${
+                    className={`py-1.5 rounded-lg text-xs font-medium border transition-colors ledger-press ${
                       paymentMethod === m
-                        ? 'bg-bakery-600 border-bakery-600 text-white'
-                        : 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
+                        ? 'bg-accent border-accent text-white'
+                        : 'bg-surface border-line-strong text-ink-secondary hover:bg-raised hover:text-ink'
                     }`}
                   >
-                    {m}
+                    {m === 'upi' ? 'UPI' : m === 'cash' ? 'Cash' : 'Card'}
                   </button>
                 ))}
               </div>

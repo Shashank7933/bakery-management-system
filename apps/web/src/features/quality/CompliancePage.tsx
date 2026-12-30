@@ -106,7 +106,7 @@ export function CompliancePage() {
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900 inline-flex items-center gap-2">
-            <FileCheck2 className="w-6 h-6 text-teal-600" />
+            <FileCheck2 className="w-6 h-6 text-ink-secondary" strokeWidth={1.5} />
             FSSAI Compliance &amp; Renewals
           </h1>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -126,7 +126,7 @@ export function CompliancePage() {
             <button
               type="button"
               onClick={() => setShowModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-3.5 py-2"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium px-3.5 py-2 ledger-press"
             >
               <Plus className="w-3.5 h-3.5" /> Add Record
             </button>
@@ -178,7 +178,7 @@ export function CompliancePage() {
               <button
                 type="button"
                 onClick={() => setShowModal(true)}
-                className="mt-2 inline-flex items-center gap-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-3.5 py-2"
+                className="mt-2 inline-flex items-center gap-1 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium px-3.5 py-2 ledger-press"
               >
                 <Plus className="w-3.5 h-3.5" /> Add first document
               </button>
@@ -198,7 +198,7 @@ export function CompliancePage() {
             return (
               <div key={r.id} className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-teal-700 uppercase">{CAT_LABELS[r.category]}</p>
+                  <p className="text-xs font-medium text-ink-muted">{CAT_LABELS[r.category]}</p>
                   <p className="font-semibold text-sm text-stone-900">{r.title}</p>
                   <p className="text-xs text-stone-500 mt-0.5">
                     {r.reference_no ? `Ref: ${r.reference_no} · ` : ''}
@@ -255,7 +255,7 @@ export function CompliancePage() {
               <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (lab name, agency contact, etc.)" className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700">Cancel</button>
-                <button type="submit" disabled={saving} className="rounded-lg bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 text-sm font-medium disabled:opacity-50">
+                <button type="submit" disabled={saving} className="rounded-lg bg-accent hover:bg-accent-hover text-white px-4 py-2 text-sm font-medium disabled:opacity-50 ledger-press">
                   {saving ? 'Saving...' : 'Save Record'}
                 </button>
               </div>

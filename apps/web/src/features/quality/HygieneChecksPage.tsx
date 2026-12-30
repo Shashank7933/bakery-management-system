@@ -273,7 +273,7 @@ export function HygieneChecksPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900 inline-flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-teal-600" />
+            <ShieldCheck className="w-6 h-6 text-ink-secondary" strokeWidth={1.5} />
             Hygiene, HACCP &amp; Batch QA
           </h1>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -348,8 +348,8 @@ export function HygieneChecksPage() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-              tab === id ? 'bg-teal-100 text-teal-900' : 'text-stone-600 hover:text-stone-900'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ledger-press ${
+              tab === id ? 'bg-accent-soft text-accent border border-accent/15' : 'text-ink-secondary hover:text-ink border border-transparent'
             }`}
           >
             <Icon className="w-3.5 h-3.5" /> {label}
@@ -369,8 +369,8 @@ export function HygieneChecksPage() {
                     key={s}
                     type="button"
                     onClick={() => setShift(s)}
-                    className={`px-2.5 py-1 rounded-md capitalize ${
-                      shift === s ? 'bg-white text-teal-900 shadow-sm' : 'text-stone-600'
+                    className={`px-2.5 py-1 rounded-md capitalize transition-colors ${
+                      shift === s ? 'bg-surface text-accent shadow-card' : 'text-ink-secondary'
                     }`}
                   >
                     {s}
@@ -386,13 +386,13 @@ export function HygieneChecksPage() {
                   <div key={key} className="p-4 space-y-2">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-teal-700">{tpl.zone}</p>
+                        <p className="text-xs font-medium text-ink-muted">{tpl.zone}</p>
                         <p className="text-sm font-semibold text-stone-900">{tpl.checkpoint}</p>
                         <p className="text-xs text-stone-500 mt-0.5">{tpl.standard}</p>
                       </div>
                       {latest && (
                         <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
+                          className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${
                             latest.status === 'pass'
                               ? 'bg-emerald-100 text-emerald-800'
                               : latest.status === 'fail'
@@ -411,7 +411,7 @@ export function HygieneChecksPage() {
                           value={actionDrafts[key] ?? ''}
                           onChange={(e) => setActionDrafts((p) => ({ ...p, [key]: e.target.value }))}
                           placeholder="Note / corrective action (required if Fail)..."
-                          className="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
+                          className="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-accent/25"
                         />
                         <button
                           type="button"
@@ -450,7 +450,7 @@ export function HygieneChecksPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-stone-900 truncate">{c.checkpoint}</span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${
                           c.status === 'pass' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                         }`}
                       >
@@ -550,7 +550,7 @@ export function HygieneChecksPage() {
               <button
                 type="submit"
                 disabled={busyKey === 'temp'}
-                className="w-full rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-medium py-2.5"
+                className="w-full rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-sm font-medium py-2.5 ledger-press"
               >
                 {busyKey === 'temp' ? 'Saving...' : 'Save Reading'}
               </button>
@@ -647,7 +647,7 @@ export function HygieneChecksPage() {
                       type="checkbox"
                       checked={checked as boolean}
                       onChange={(e) => (setter as (v: boolean) => void)(e.target.checked)}
-                      className="rounded border-stone-300 text-teal-600"
+                      className="rounded border-stone-300 text-accent"
                     />
                     {label as string}
                   </label>
@@ -661,7 +661,7 @@ export function HygieneChecksPage() {
                       key={st}
                       type="button"
                       onClick={() => setInspStatus(st)}
-                      className={`py-2 rounded-lg text-xs font-semibold uppercase border ${
+                      className={`py-2 rounded-lg text-xs font-medium capitalize border ${
                         inspStatus === st
                           ? st === 'pass'
                             ? 'bg-emerald-600 text-white border-emerald-600'
@@ -738,7 +738,7 @@ export function HygieneChecksPage() {
                       )}
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase shrink-0 ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize shrink-0 ${
                         i.status === 'pass'
                           ? 'bg-emerald-100 text-emerald-800'
                           : i.status === 'hold'
