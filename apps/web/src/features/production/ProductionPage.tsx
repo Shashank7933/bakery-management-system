@@ -17,6 +17,7 @@ import {
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { ApprovedBakeRequestsBanner } from './ApprovedBakeRequestsBanner';
 
 interface ProductionRecipeItem {
   ingredient_id: number;
@@ -363,6 +364,17 @@ export function ProductionPage() {
         </div>
       )}
 
+      <ApprovedBakeRequestsBanner
+        onSelectProduct={(prodId, pieces) => {
+          setSelectedProdId(String(prodId));
+          const prod = products.find((p) => p.id === prodId);
+          setTargetPieces(String(pieces));
+          if (prod?.yield_pieces && prod.yield_pieces > 0) {
+            setBatchesMade(String(Number((pieces / prod.yield_pieces).toFixed(2))));
+          }
+        }}
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:flex-1 lg:min-h-0 lg:overflow-hidden">
         {/* Left pane: log production form + FEFO stock check */}
         <div className="lg:col-span-7 bg-white border border-stone-200 rounded-xl flex flex-col lg:min-h-0 lg:h-full overflow-hidden">
@@ -489,7 +501,7 @@ export function ProductionPage() {
             )}
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-2">
+              <h3 className="text-xs font-semibold text-stone-500 mb-2">
                 Ingredients to deduct
               </h3>
               <div className="border border-stone-200 rounded-xl overflow-hidden">
@@ -516,15 +528,15 @@ export function ProductionPage() {
                           {!item.trackStock ? (
                             <span className="text-xs text-stone-500">Not deducted</span>
                           ) : item.needed === null ? (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">
                               Missing qty
                             </span>
                           ) : item.hasEnough ? (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
                               OK
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-800 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 whitespace-nowrap">
                               Short {formatQuantity(item.needed - item.available, item.unit)}
                             </span>
                           )}
@@ -600,7 +612,7 @@ export function ProductionPage() {
 
                     {isSelected && (
                       <div className="px-5 pb-3 pt-1 bg-bakery-50/50 border-t border-bakery-100">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500 mb-1.5">
+                        <p className="text-xs font-semibold text-stone-500 mb-1.5">
                           Deducted Batches
                         </p>
                         {loadingDeductions ? (

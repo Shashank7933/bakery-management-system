@@ -9,13 +9,13 @@ import {
   Crown,
   Eye,
   EyeOff,
+  KeyRound,
   Package,
   ShieldCheck,
   Store,
   Truck,
   Users,
   Wallet,
-  KeyRound,
 } from 'lucide-react';
 import {
   getRoleBySlug,
@@ -25,6 +25,7 @@ import {
   type UserRole,
 } from '@bakery/shared';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { MorphIcon } from '@/components/ui/Motion';
 import { useAuth } from './AuthContext';
 
 const roleIcons: Record<UserRole, typeof Crown> = {
@@ -41,68 +42,10 @@ const roleIcons: Record<UserRole, typeof Crown> = {
   manager: Store,
 };
 
-const roleColors: Record<UserRole, { chip: string; panel: string; button: string }> = {
-  owner: {
-    chip: 'bg-amber-100 text-amber-800',
-    panel: 'bg-amber-50 border-amber-200',
-    button: 'bg-amber-700 hover:bg-amber-800',
-  },
-  admin: {
-    chip: 'bg-slate-200 text-slate-800',
-    panel: 'bg-slate-50 border-slate-200',
-    button: 'bg-slate-800 hover:bg-slate-900',
-  },
-  general_manager: {
-    chip: 'bg-indigo-100 text-indigo-800',
-    panel: 'bg-indigo-50 border-indigo-200',
-    button: 'bg-indigo-700 hover:bg-indigo-800',
-  },
-  counter_manager: {
-    chip: 'bg-sky-100 text-sky-800',
-    panel: 'bg-sky-50 border-sky-200',
-    button: 'bg-sky-700 hover:bg-sky-800',
-  },
-  kitchen_manager: {
-    chip: 'bg-orange-100 text-orange-800',
-    panel: 'bg-orange-50 border-orange-200',
-    button: 'bg-orange-600 hover:bg-orange-700',
-  },
-  pantry_manager: {
-    chip: 'bg-bakery-100 text-bakery-800',
-    panel: 'bg-bakery-50 border-bakery-200',
-    button: 'bg-bakery-600 hover:bg-bakery-700',
-  },
-  quality_manager: {
-    chip: 'bg-teal-100 text-teal-800',
-    panel: 'bg-teal-50 border-teal-200',
-    button: 'bg-teal-700 hover:bg-teal-800',
-  },
-  accounts_manager: {
-    chip: 'bg-emerald-100 text-emerald-800',
-    panel: 'bg-emerald-50 border-emerald-200',
-    button: 'bg-emerald-700 hover:bg-emerald-800',
-  },
-  delivery_manager: {
-    chip: 'bg-violet-100 text-violet-800',
-    panel: 'bg-violet-50 border-violet-200',
-    button: 'bg-violet-700 hover:bg-violet-800',
-  },
-  staff: {
-    chip: 'bg-lime-100 text-lime-800',
-    panel: 'bg-lime-50 border-lime-200',
-    button: 'bg-lime-700 hover:bg-lime-800',
-  },
-  manager: {
-    chip: 'bg-sky-100 text-sky-800',
-    panel: 'bg-sky-50 border-sky-200',
-    button: 'bg-sky-700 hover:bg-sky-800',
-  },
-};
-
 const groupOrder: { key: RoleGroup; title: string }[] = [
-  { key: 'executive', title: 'Owner, Main Admin & General Manager' },
-  { key: 'department', title: 'Department Managers' },
-  { key: 'floor', title: 'Bakery Floor Team' },
+  { key: 'executive', title: 'Leadership' },
+  { key: 'department', title: 'Department desks' },
+  { key: 'floor', title: 'Bakery floor' },
 ];
 
 export function LoginPage() {
@@ -137,71 +80,66 @@ export function LoginPage() {
   // Dedicated login page for a specific role (/login/:roleSlug)
   if (activeRole) {
     const meta = ROLE_META[activeRole];
-    const theme = roleColors[activeRole];
     const Icon = roleIcons[activeRole];
 
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center p-6">
-        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm">
-          <div className={`${theme.panel} border-b md:border-b-0 md:border-r p-8 flex flex-col justify-between`}>
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 bg-surface border border-line rounded-2xl overflow-hidden shadow-card">
+          <div className="bg-sidebar border-b md:border-b-0 md:border-r border-line p-8 flex flex-col justify-between gap-8">
             <div>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 hover:text-stone-900"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink transition-colors"
               >
-                <ArrowLeft className="w-3.5 h-3.5" /> All role login portals
+                <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+                All portals
               </Link>
 
               <div className="flex items-center gap-3 mt-8">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${theme.chip}`}>
-                  <Icon className="w-6 h-6" />
+                <div className="w-10 h-10 rounded-lg bg-surface border border-line flex items-center justify-center text-accent shrink-0">
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-stone-500 uppercase tracking-wide">
-                    Bakery Login Portal
-                  </p>
-                  <h1 className="text-xl font-semibold text-stone-900">{meta.label}</h1>
+                  <p className="text-xs text-ink-muted">Role portal</p>
+                  <h1 className="text-xl font-medium tracking-[-0.01em] text-ink">{meta.label}</h1>
                 </div>
               </div>
 
-              <p className="text-sm text-stone-700 mt-4 leading-relaxed">{meta.description}</p>
+              <p className="text-sm text-ink-secondary mt-4 leading-relaxed">{meta.description}</p>
             </div>
 
-            <div className="mt-8">
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-2">
-                Included Screens
-              </p>
+            <div className="space-y-3">
+              <p className="text-xs font-medium text-ink-muted">Included screens</p>
               <div className="flex flex-wrap gap-1.5">
                 {meta.allowedRoutes.map((route) => (
-                  <span
-                    key={route}
-                    className="px-2.5 py-1 rounded-full bg-white/90 border border-stone-200 text-xs font-medium text-stone-700 capitalize"
-                  >
-                    {route}
+                  <span key={route} className="ticket-chip">
+                    {route.replace(/_/g, ' ')}
                   </span>
                 ))}
               </div>
-              <p className="text-xs text-stone-500 mt-4">
-                Portal URL: <code className="font-mono bg-white/70 px-1 py-0.5 rounded">/login/{meta.slug}</code>
+              <p className="text-xs text-ink-muted pt-2">
+                Route <span className="ticket-chip ml-1">/login/{meta.slug}</span>
               </p>
             </div>
           </div>
 
           <div className="p-8 flex flex-col justify-center">
-            <h2 className="text-xl font-semibold text-stone-900">Sign in as {meta.shortLabel}</h2>
-            <p className="text-sm text-stone-500 mt-1">
-              Enter your assigned {meta.label.toLowerCase()} email and password.
+            <h2 className="text-xl font-medium tracking-[-0.01em] text-ink">
+              Sign in as {meta.shortLabel}
+            </h2>
+            <p className="text-sm text-ink-secondary mt-1">
+              Enter your assigned {meta.label.toLowerCase()} email and password
             </p>
 
             {!isSupabaseConfigured && (
-              <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
-                Supabase isn&apos;t connected yet. Check <code className="font-mono text-xs">apps/web/.env</code>.
+              <div className="mt-4 bg-warning-soft border border-warning/20 rounded-lg p-3 text-sm text-warning">
+                Supabase is not connected yet. Check <code className="font-mono text-xs">apps/web/.env</code>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-1.5">
+                <label htmlFor="email" className="block text-[13px] font-medium text-ink-secondary mb-1.5">
                   Email
                 </label>
                 <input
@@ -212,12 +150,12 @@ export function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@yourbakery.com"
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-bakery-500"
+                  className="w-full h-10 rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-muted"
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-stone-700 mb-1.5">
+                <label htmlFor="password" className="block text-[13px] font-medium text-ink-secondary mb-1.5">
                   Password
                 </label>
                 <div className="relative">
@@ -228,22 +166,27 @@ export function LoginPage() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 pr-10 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-bakery-500"
+                    placeholder="Enter password"
+                    className="w-full h-10 rounded-lg border border-line-strong bg-surface px-3 pr-10 text-sm text-ink placeholder:text-ink-muted"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink transition-colors ledger-press"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    <MorphIcon
+                      active={showPassword}
+                      className="w-4 h-4"
+                      first={<Eye className="w-4 h-4" strokeWidth={1.5} />}
+                      second={<EyeOff className="w-4 h-4" strokeWidth={1.5} />}
+                    />
                   </button>
                 </div>
               </div>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 text-sm text-red-800 space-y-1.5">
+                <div className="bg-negative-soft border border-negative/20 rounded-lg px-3 py-2.5 text-sm text-negative space-y-1.5">
                   <p>{error}</p>
                   {suggestedRole && (
                     <Link
@@ -252,9 +195,10 @@ export function LoginPage() {
                         setError(null);
                         setSuggestedRole(null);
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-900 underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-negative underline"
                     >
-                      Go to {ROLE_META[suggestedRole].label} login <ArrowRight className="w-3 h-3" />
+                      Open {ROLE_META[suggestedRole].label} login
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </Link>
                   )}
                 </div>
@@ -263,14 +207,14 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting || !isSupabaseConfigured}
-                className={`w-full rounded-lg ${theme.button} disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm py-2.5 transition-colors`}
+                className="w-full h-10 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm transition-colors active:scale-[0.98]"
               >
-                {submitting ? 'Signing in...' : `Sign in to ${meta.shortLabel} Portal`}
+                {submitting ? 'Signing in...' : `Sign in to ${meta.shortLabel} portal`}
               </button>
             </form>
 
-            <p className="text-xs text-stone-500 mt-6">
-              Accounts are created and managed by the Owner or Main Admin.
+            <p className="text-xs text-ink-muted mt-6">
+              Accounts are issued by the Owner or Main Admin
             </p>
           </div>
         </div>
@@ -280,63 +224,65 @@ export function LoginPage() {
 
   // Main role selection hub (/login)
   return (
-    <div className="min-h-screen bg-stone-50 py-10 px-6">
-      <div className="max-w-5xl mx-auto space-y-8">
-        <div className="text-center space-y-2">
+    <div className="min-h-screen bg-canvas py-12 px-6">
+      <div className="max-w-5xl mx-auto space-y-10">
+        <header className="space-y-3">
           <div className="inline-flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-bakery-600 text-white flex items-center justify-center">
-              <Croissant className="w-6 h-6" />
+            <div className="w-8 h-8 rounded-md bg-accent text-white flex items-center justify-center shrink-0">
+              <Croissant className="w-[18px] h-[18px]" strokeWidth={1.5} />
             </div>
-            <span className="text-xl font-semibold text-stone-900">Bakery Manager</span>
+            <span className="text-base font-medium text-ink">Bakery Manager</span>
           </div>
-          <h1 className="text-3xl font-semibold text-stone-900">Choose your login portal</h1>
-          <p className="text-sm text-stone-600 max-w-xl mx-auto">
-            Each bakery role has its own dedicated login page and permissions enforced by Supabase Row Level Security.
+          <h1 className="text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-ink">
+            Role sign-in portals
+          </h1>
+          <p className="text-sm text-ink-secondary max-w-xl">
+            Select your assigned desk. Each portal enforces separate screen and database permissions via Row Level Security.
           </p>
-        </div>
+        </header>
 
-        {groupOrder.map(({ key, title }) => {
-          const roles = USER_ROLES.filter((r) => ROLE_META[r].group === key);
-          return (
-            <section key={key} className="space-y-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500 px-1">
-                {title}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {roles.map((role) => {
-                  const meta = ROLE_META[role];
-                  const Icon = roleIcons[role];
-                  const theme = roleColors[role];
-                  return (
-                    <Link
-                      key={role}
-                      to={`/login/${meta.slug}`}
-                      className="group bg-white border border-stone-200 hover:border-bakery-500 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-sm"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${theme.chip}`}>
-                          <Icon className="w-5 h-5" />
+        <div className="space-y-8">
+          {groupOrder.map(({ key, title }) => {
+            const roles = USER_ROLES.filter((r) => ROLE_META[r].group === key);
+            return (
+              <section key={key} className="space-y-3">
+                <h2 className="text-xs font-medium text-ink-muted">{title}</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {roles.map((role) => {
+                    const meta = ROLE_META[role];
+                    const Icon = roleIcons[role];
+                    return (
+                      <Link
+                        key={role}
+                        to={`/login/${meta.slug}`}
+                        className="group bg-surface border border-line hover:border-line-strong rounded-xl p-5 flex flex-col justify-between gap-4 shadow-card transition-colors active:scale-[0.99]"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-raised border border-line flex items-center justify-center shrink-0 text-ink-secondary group-hover:text-accent transition-colors">
+                            <Icon className="w-4 h-4" strokeWidth={1.5} />
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="font-medium text-ink text-sm">{meta.label}</h3>
+                            <p className="text-[13px] text-ink-secondary mt-1 leading-snug">
+                              {meta.description}
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-semibold text-stone-900 text-sm">{meta.label}</h3>
-                          <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                            {meta.description}
-                          </p>
+                        <div className="flex items-center justify-between pt-3 border-t border-line">
+                          <span className="ticket-chip">/login/{meta.slug}</span>
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary group-hover:text-accent transition-colors">
+                            Sign in
+                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          </span>
                         </div>
-                      </div>
-                      <div className="flex items-center justify-between text-xs pt-2 border-t border-stone-100">
-                        <code className="font-mono text-stone-400">/login/{meta.slug}</code>
-                        <span className="inline-flex items-center gap-1 font-medium text-bakery-700 group-hover:gap-1.5 transition-all">
-                          Login <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ import { CatalogScreen } from '../features/catalog/CatalogScreen';
 import { DashboardScreen } from '../features/dashboard/DashboardScreen';
 import { QuickEntryScreen } from '../features/quick-entry/QuickEntryScreen';
 import { StockScreen } from '../features/stock/StockScreen';
+import { applyOtaUpdate, checkAndFetchOtaUpdate } from '../lib/otaUpdates';
 import { supabase } from '../lib/supabase';
 import { colors } from '../lib/theme';
 
@@ -34,6 +35,19 @@ export function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [tab, setTab] = useState<TabKey>('home');
+  const [updateReady, setUpdateReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    checkAndFetchOtaUpdate().then((isReady) => {
+      if (active && isReady) {
+        setUpdateReady(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!supabase) {
@@ -122,6 +136,19 @@ export function App() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
+      {updateReady && (
+        <View style={styles.updateBanner}>
+          <Text style={styles.updateBannerText}>New update ready</Text>
+          <View style={styles.updateActions}>
+            <Pressable style={styles.updateBtn} onPress={() => applyOtaUpdate()}>
+              <Text style={styles.updateBtnText}>Restart</Text>
+            </Pressable>
+            <Pressable onPress={() => setUpdateReady(false)} hitSlop={8}>
+              <Text style={styles.updateDismiss}>Later</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
       <View style={styles.body}>
         {tab === 'home' && (
           <DashboardScreen profile={profile} onNavigate={setTab} onSignOut={handleSignOut} />
@@ -187,4 +214,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   pendingBtnText: { color: '#fff', fontWeight: '600' },
+  updateBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.accentSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  updateBannerText: { fontSize: 12, fontWeight: '600', color: colors.accentDark },
+  updateActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  updateBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: colors.accent,
+  },
+  updateBtnText: { fontSize: 11, fontWeight: '700', color: '#fff' },
+  updateDismiss: { fontSize: 11, fontWeight: '600', color: colors.muted },
 });

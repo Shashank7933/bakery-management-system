@@ -1,13 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import {
+  canApprovePurchase as checkApprovePurchase,
   canLogStockEntry as checkLogStockEntry,
+  canManageAccounts as checkManageAccounts,
   canManageCatalog as checkManageCatalog,
+  canManageDeliveries as checkManageDeliveries,
   canManagePantry as checkManagePantry,
   canManageProduction as checkManageProduction,
+  canManageQuality as checkManageQuality,
   canManageSales as checkManageSales,
   canManageSuppliers as checkManageSuppliers,
   canManageTeam as checkManageTeam,
+  canQuarantineBatch as checkQuarantineBatch,
+  canRequestPurchase as checkRequestPurchase,
+  canViewDeliveries as checkViewDeliveries,
   canViewSales as checkViewSales,
   ROLE_META,
   type Profile,
@@ -37,6 +44,13 @@ interface AuthContextValue {
   canManageSales: boolean;
   canViewSales: boolean;
   canLogStockEntry: boolean;
+  canRequestPurchase: boolean;
+  canApprovePurchase: boolean;
+  canQuarantineBatch: boolean;
+  canManageQuality: boolean;
+  canManageAccounts: boolean;
+  canManageDeliveries: boolean;
+  canViewDeliveries: boolean;
   signIn: (email: string, password: string, expectedRole?: UserRole) => Promise<SignInResult>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -169,6 +183,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         canManageSales: checkManageSales(role),
         canViewSales: checkViewSales(role),
         canLogStockEntry: checkLogStockEntry(role),
+        canRequestPurchase: checkRequestPurchase(role),
+        canApprovePurchase: checkApprovePurchase(role),
+        canQuarantineBatch: checkQuarantineBatch(role),
+        canManageQuality: checkManageQuality(role),
+        canManageAccounts: checkManageAccounts(role),
+        canManageDeliveries: checkManageDeliveries(role),
+        canViewDeliveries: checkViewDeliveries(role),
         signIn,
         signOut,
         refreshProfile,

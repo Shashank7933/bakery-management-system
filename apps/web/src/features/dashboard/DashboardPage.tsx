@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -27,7 +27,18 @@ import {
   type ProductCategory,
 } from '@bakery/shared';
 import { useAuth } from '@/features/auth/AuthContext';
+import { DashboardSkeleton } from '@/components/ui/Skeleton';
 import { supabase } from '@/lib/supabase';
+const AccountsManagerDashboard = lazy(() => import('./AccountsManagerDashboard').then((m) => ({ default: m.AccountsManagerDashboard })));
+const AdminDashboard = lazy(() => import('./AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const CounterManagerDashboard = lazy(() => import('./CounterManagerDashboard').then((m) => ({ default: m.CounterManagerDashboard })));
+const DeliveryManagerDashboard = lazy(() => import('./DeliveryManagerDashboard').then((m) => ({ default: m.DeliveryManagerDashboard })));
+const GeneralManagerDashboard = lazy(() => import('./GeneralManagerDashboard').then((m) => ({ default: m.GeneralManagerDashboard })));
+const KitchenManagerDashboard = lazy(() => import('./KitchenManagerDashboard').then((m) => ({ default: m.KitchenManagerDashboard })));
+const OwnerDashboard = lazy(() => import('./OwnerDashboard').then((m) => ({ default: m.OwnerDashboard })));
+const PantryManagerDashboard = lazy(() => import('./PantryManagerDashboard').then((m) => ({ default: m.PantryManagerDashboard })));
+const QualityManagerDashboard = lazy(() => import('./QualityManagerDashboard').then((m) => ({ default: m.QualityManagerDashboard })));
+const StaffDashboard = lazy(() => import('./StaffDashboard').then((m) => ({ default: m.StaffDashboard })));
 
 interface DashboardProduct {
   id: number;
@@ -88,8 +99,28 @@ function isToday(iso: string): boolean {
   );
 }
 
+function DashboardFallback() {
+  return <DashboardSkeleton />;
+}
+
 export function DashboardPage() {
-  const { profile, role, canManageTeam: isOwner, canManageSuppliers: isManagerOrOwner } = useAuth();
+  const { role } = useAuth();
+  let view = <StandardDashboardPage />;
+  if (role === 'owner') view = <OwnerDashboard />;
+  else if (role === 'admin') view = <AdminDashboard />;
+  else if (role === 'general_manager') view = <GeneralManagerDashboard />;
+  else if (role === 'counter_manager') view = <CounterManagerDashboard />;
+  else if (role === 'kitchen_manager') view = <KitchenManagerDashboard />;
+  else if (role === 'pantry_manager') view = <PantryManagerDashboard />;
+  else if (role === 'quality_manager') view = <QualityManagerDashboard />;
+  else if (role === 'accounts_manager') view = <AccountsManagerDashboard />;
+  else if (role === 'delivery_manager') view = <DeliveryManagerDashboard />;
+  else if (role === 'staff') view = <StaffDashboard />;
+  return <Suspense fallback={<DashboardFallback />}>{view}</Suspense>;
+}
+
+function StandardDashboardPage() {
+  const { role, canManageTeam: isOwner, canManageSuppliers: isManagerOrOwner } = useAuth();
 
   const [pantry, setPantry] = useState<PantryRow[]>([]);
   const [batches, setBatches] = useState<BatchStockRow[]>([]);
@@ -243,7 +274,7 @@ export function DashboardPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-stone-900">
-            Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}
+            Bakery overview
           </h1>
           <p className="text-sm text-stone-600 mt-1">
             Signed in as{' '}
@@ -375,7 +406,7 @@ export function DashboardPage() {
               </div>
               <div className="h-2 rounded-full bg-stone-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-emerald-600 transition-all"
+                  className="h-full rounded-full bg-emerald-600 transition-colors"
                   style={{ width: `${metrics.stockPct}%` }}
                 />
               </div>
@@ -391,7 +422,7 @@ export function DashboardPage() {
               </div>
               <div className="h-2 rounded-full bg-stone-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-bakery-600 transition-all"
+                  className="h-full rounded-full bg-bakery-600 transition-colors"
                   style={{ width: `${metrics.recipePct}%` }}
                 />
               </div>
@@ -514,7 +545,7 @@ export function DashboardPage() {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
+                      className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${
                         days !== null && days < 0
                           ? 'bg-red-100 text-red-800'
                           : 'bg-amber-100 text-amber-800'
@@ -533,7 +564,7 @@ export function DashboardPage() {
                       In stock: {formatQuantity(item.in_stock, item.unit)}
                     </p>
                   </div>
-                  <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-800 whitespace-nowrap">
+                  <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 whitespace-nowrap">
                     Low stock
                   </span>
                 </li>
@@ -577,7 +608,7 @@ export function DashboardPage() {
                         {move.quantity > 0 ? '+' : ''}
                         {ing ? formatQuantity(move.quantity, ing.unit) : move.quantity}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${meta.style}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${meta.style}`}>
                         {meta.label}
                       </span>
                     </div>
