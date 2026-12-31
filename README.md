@@ -1,5 +1,7 @@
 # Bakery Manager — Full-Stack Multi-Role Operations Platform
 
+[![CI](https://github.com/Shashank7933/bakery-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Shashank7933/bakery-management-system/actions/workflows/ci.yml)
+
 A calm, production-hardened **bakery operations, inventory, POS, delivery, QA/HACCP, and financial ledger platform** built as a TypeScript monorepo (`apps/web`, `apps/mobile`, `packages/shared`, **Supabase PostgreSQL**).
 
 Designed around a warm-graphite & crust-amber daily ledger aesthetic with strict database-level **Row Level Security (RLS)** across **10 operational roles** and **27 Admin routes**.
