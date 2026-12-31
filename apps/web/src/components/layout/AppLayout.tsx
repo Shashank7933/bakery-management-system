@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Bell,
@@ -84,6 +84,12 @@ const NAV_GROUPS: { id: 'sales' | 'kitchen' | 'finance' | 'quality'; label: stri
 export function AppLayout() {
   const { profile, user, role, signOut } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/login', { replace: true });
+  }
   const visibleItems = navItems.filter((item) => canAccessRoute(role, item.key));
   const useGroupedNav = visibleItems.length > 14;
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
@@ -190,7 +196,7 @@ export function AppLayout() {
           </div>
           <button
             type="button"
-            onClick={signOut}
+            onClick={handleSignOut}
             className="w-full h-8 inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface hover:bg-raised text-ink-secondary hover:text-ink text-[13px] font-medium transition-colors active:scale-[0.98]"
           >
             <LogOut className="w-4 h-4" strokeWidth={1.5} />

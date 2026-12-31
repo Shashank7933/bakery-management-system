@@ -50,6 +50,36 @@ function RoleRoute({ routeKey, children }: { routeKey: AppRouteKey; children: Re
   return <Suspense fallback={<PageLoader />}>{children}</Suspense>;
 }
 
+const KNOWN_APP_PATHS = [
+  '/sales',
+  '/my-sales',
+  '/display-stock',
+  '/deliveries',
+  '/delivery-customers',
+  '/delivery-metrics',
+  '/pantry',
+  '/products',
+  '/recipes',
+  '/recipe-approvals',
+  '/production',
+  '/bake-requests',
+  '/costing',
+  '/margins',
+  '/expenses',
+  '/salaries',
+  '/my-salary',
+  '/complaints',
+  '/suppliers',
+  '/purchases',
+  '/purchase-requests',
+  '/hygiene',
+  '/allergens',
+  '/compliance',
+  '/reports',
+  '/audit-log',
+  '/settings',
+];
+
 function AuthenticatedApp() {
   const { session, profile, loading } = useAuth();
 
@@ -67,6 +97,9 @@ function AuthenticatedApp() {
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/login/:roleSlug" element={<LoginPage />} />
+        {KNOWN_APP_PATHS.map((path) => (
+          <Route key={path} path={path} element={<Navigate to="/login" replace />} />
+        ))}
         <Route path="*" element={<NotFoundPage to="/login" actionLabel="Go to sign in" />} />
       </Routes>
     );
